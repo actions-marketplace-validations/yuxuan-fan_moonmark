@@ -461,7 +461,7 @@ priv struct YamlQuotedMulti {
 ///|
 /// A plain scalar read across lines: `text` is the folded
 /// content, `end_line` / `end_col` is the position where the
-/// scalar stopped on its first line (the `:` separator for a
+/// scalar stopped on its last line (the `:` separator for a
 /// key, a `#` comment, or the end of the line).
 priv struct YamlPlainMulti {
   text : String
@@ -1141,7 +1141,7 @@ fn YamlParser::parse_explicit_entry(
     (v, self.pos - 1, self.lines[self.pos - 1].length(), false)
   } else {
     let p = self.parse_plain_folded(chars, qline, j, indent)
-    (yaml_resolve_plain(p.text), qline, p.end_col, true)
+    (yaml_resolve_plain(p.text), p.end_line, p.end_col, true)
   }
   let key_value = yaml_apply_tag_to_node(tag, key_value, qline)
   match anchor {
@@ -2798,9 +2798,11 @@ fn YamlParser::parse_value_no_anchor(
 
 ///|
 /// After a plain scalar, only whitespace, a comment, or the
-/// end of the line may follow on its first line. A `:` after
-/// the scalar is a mapping separator in the wrong place
-/// (yaml-test-suite ZCZ6: `a: b: c: d` is an error).
+/// end of the line may follow. A `:` where the scalar stopped
+/// is a mapping separator in the wrong place (yaml-test-suite
+/// ZCZ6: `a: b: c: d` is an error). Folding never moves the
+/// stop position past such a `:` on the first line, so this
+/// check sees it on the line it occurred.
 fn YamlParser::check_plain_end(
   self : YamlParser,
   p : YamlPlainMulti,
@@ -2892,7 +2894,7 @@ fn YamlParser::yaml_next_content_line(
 /// scalar stops at a `:` followed by whitespace or the end
 /// of the line, at a `#` comment, or at the end of the
 /// line. Returns the folded text and where the scalar
-/// stopped on its first line. Folding joins continuation
+/// stopped on its last line. Folding joins continuation
 /// lines with a space, one `\n` per blank line in between
 /// (YAML 1.2 section 6.5, flow folding); a line containing
 /// a mapping separator ends the scalar (the caller reports
@@ -2911,13 +2913,21 @@ fn YamlParser::parse_plain_folded(
   fold_indent : Int32,
 ) -> YamlPlainMulti raise {
   // First line: read up to `: `, `#`, or the end of the line.
-  let (first, end_col, had_comment) = yaml_plain_first_line(chars, start)
+  let (first, first_end_col, had_comment) = yaml_plain_first_line(chars, start)
   let out = []
   for c in first.to_array() {
     out.push(c)
   }
   let mut end_line = line
+  let mut end_col = first_end_col
   if had_comment {
+    return YamlPlainMulti::{ text: first, end_line, end_col, }
+  }
+  // Stopped at a `:` separator on the first line: do not fold
+  // continuation lines into the scalar. The caller reports the
+  // separator, and folding would move `end_line` past it while
+  // `end_col` still indexed the first line.
+  if end_col < chars.length() && chars[end_col] == ':' {
     return YamlPlainMulti::{ text: first, end_line, end_col, }
   }
   // Fold continuation lines.
@@ -2982,7 +2992,7 @@ fn YamlParser::parse_plain_folded(
     while c < lchars.length() && @internal.is_blank_char(lchars[c]) {
       c += 1
     }
-    let (text, _e, com) = yaml_plain_first_line(lchars, c)
+    let (text, e, com) = yaml_plain_first_line(lchars, c)
     if blanks > 0 {
       let mut b = 0
       while b < blanks {
@@ -2997,6 +3007,7 @@ fn YamlParser::parse_plain_folded(
       out.push(ch)
     }
     end_line = next
+    end_col = e
     self.pos += 1
     if com {
       break

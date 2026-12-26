@@ -1,5 +1,14 @@
 ## Unreleased
 
+- YAML 多行 plain scalar 误报修复（测试总数 4714 -> 4715）：
+  `parse_plain_folded` 折叠续行时只更新 `end_line`、不同步
+  `end_col`，续行上合法的普通 `:`（如
+  `<image_name>:<image_tag>`）在与首行结束列对齐时被误报
+  `unexpected ':' in plain scalar`；首行停在 `:` 分隔符时也
+  不再折叠续行，避免该错误被续行掩盖。由外部使用反馈定位
+  （Argo CD `install.yaml` 复现），回归测试钉住两行最小复现
+  与首行分隔符仍报错。
+
 - CI 补 JS 入口冒烟（测试总数不变，4714）：新增 `js-surfaces`
   job，在每次 push / PR 上跑 GitHub Action、MCP server、VS Code
   扩展三套冒烟测试（此前只靠手动跑，npm bundle 或胶水层回归

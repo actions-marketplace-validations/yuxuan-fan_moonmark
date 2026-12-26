@@ -750,3 +750,23 @@ test "yaml: trailing content after a scalar document is rejected" {
     "unexpected content after document (line 2, column 1)",
   )
 }
+
+///|
+test "yaml: folded plain scalar colon on continuation line" {
+  // Regression: the folded scalar's end position must track the
+  // last line. A plain `:` (not followed by a space) on a
+  // continuation line is content, wherever it falls; checking
+  // it against the first line's end column misreported it when
+  // the two aligned.
+  assert_eq(
+    @moonmark.yaml_parse("a: 12345\n  123456:z\n"),
+    Ok(
+      @moonmark.JsonValue::Object(
+        Map([("a", @moonmark.JsonValue::String("12345 123456:z"))]),
+      ),
+    ),
+  )
+  // A `:` separator on the first line is still an error, even
+  // when a continuation line follows.
+  assert_true(yaml_is_err("a: b: c\n  continuation\n"))
+}
