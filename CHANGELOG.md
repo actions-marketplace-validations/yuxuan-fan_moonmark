@@ -9,6 +9,20 @@
   （Argo CD `install.yaml` 复现），回归测试钉住两行最小复现
   与首行分隔符仍报错。
 
+- MCP server 参数校验（测试总数不变）：参数类型写错时报错
+  点名参数（如 `render_chat: argument "markdown" must be a
+  string`），不再透出引擎内部错误；`config_convert` 的
+  `from` / `to` 取值在入口校验；非法 JSON 行回 JSON-RPC
+  parse error（-32700），不再静默丢弃。
+
+- GitHub Action 断链检查补全（测试总数不变）：引用式链接
+  定义与原始 HTML `<a href>` / `<img src>` 一并检查（此前只查
+  内联链接，漏检）；目标含平衡括号（如 `foo(1).md`）不再误报
+  断链；递归扫描包含 `.MD` / `.markdown`；`paths` 写错或
+  `fail-on` 取值写错直接报错失败，不再查 0 个文件绿灯通过；
+  重叠的扫描根目录同一文件只查一次。`action/test.mjs` 新增
+  对应回归断言。
+
 - CI 补 JS 入口冒烟（测试总数不变，4714）：新增 `js-surfaces`
   job，在每次 push / PR 上跑 GitHub Action、MCP server、VS Code
   扩展三套冒烟测试（此前只靠手动跑，npm bundle 或胶水层回归

@@ -74,18 +74,47 @@ const tools = [
   },
 ];
 
-function callTool(name, args = {}) {
+// Arguments are validated here so a mistyped call gets a message
+// naming the argument, not whatever the engine throws on a
+// non-string (previously e.g. "capacity must be non-negative").
+function requireString(tool, args, field) {
+  const value = args[field];
+  if (typeof value !== "string") {
+    throw new Error(`${tool}: argument "${field}" must be a string`);
+  }
+  return value;
+}
+
+function callTool(name, args) {
+  if (args === undefined) args = {};
+  if (typeof args !== "object" || args === null || Array.isArray(args)) {
+    throw new Error(`${name}: arguments must be an object`);
+  }
   switch (name) {
     case "render_chat":
-      return mm.renderChat(args.markdown || "");
+      return mm.renderChat(requireString(name, args, "markdown"));
     case "html_to_markdown":
-      return mm.htmlToMarkdown(args.html || "");
+      return mm.htmlToMarkdown(requireString(name, args, "html"));
     case "lint":
-      return mm.lint(args.markdown || "");
+      return mm.lint(requireString(name, args, "markdown"));
     case "toc":
-      return mm.toc(args.markdown || "");
-    case "config_convert":
-      return mm.configConvert(args.input || "", args.from, args.to);
+      return mm.toc(requireString(name, args, "markdown"));
+    case "config_convert": {
+      const input = requireString(name, args, "input");
+      const from = requireString(name, args, "from");
+      const to = requireString(name, args, "to");
+      for (const [field, value] of [
+        ["from", from],
+        ["to", to],
+      ]) {
+        if (!["yaml", "toml", "json"].includes(value)) {
+          throw new Error(
+            `config_convert: argument "${field}" must be yaml, toml or json`,
+          );
+        }
+      }
+      return mm.configConvert(input, from, to);
+    }
     default:
       throw new Error("unknown tool " + name);
   }
@@ -94,13 +123,18 @@ function callTool(name, args = {}) {
 const rl = createInterface({ input: process.stdin });
 rl.on("line", (line) => {
   if (!line.trim()) return;
+  const send = (obj) => process.stdout.write(JSON.stringify(obj) + "\n");
   let req;
   try {
     req = JSON.parse(line);
   } catch {
+    send({
+      jsonrpc: "2.0",
+      id: null,
+      error: { code: -32700, message: "parse error" },
+    });
     return;
   }
-  const send = (obj) => process.stdout.write(JSON.stringify(obj) + "\n");
   const reply = (result) => send({ jsonrpc: "2.0", id: req.id, result });
 
   if (req.method === "initialize") {
@@ -115,6 +149,9 @@ rl.on("line", (line) => {
     reply({ tools });
   } else if (req.method === "tools/call") {
     try {
+      if (typeof req.params?.name !== "string") {
+        throw new Error("tools/call: params.name must be a string");
+      }
       const text = callTool(req.params.name, req.params.arguments);
       reply({ content: [{ type: "text", text }] });
     } catch (e) {

@@ -45,6 +45,28 @@ const requests = [
   },
 ];
 for (const r of requests) proc.stdin.write(JSON.stringify(r) + "\n");
+// Malformed input gets a parse error, mistyped arguments name
+// the argument instead of leaking an engine error.
+proc.stdin.write("not json\n");
+const badCalls = [
+  {
+    jsonrpc: "2.0",
+    id: 6,
+    method: "tools/call",
+    params: { name: "render_chat", arguments: { markdown: 123 } },
+  },
+  { jsonrpc: "2.0", id: 7, method: "tools/call" },
+  {
+    jsonrpc: "2.0",
+    id: 8,
+    method: "tools/call",
+    params: {
+      name: "config_convert",
+      arguments: { input: "a: 1", from: "yaml", to: "xml" },
+    },
+  },
+];
+for (const r of badCalls) proc.stdin.write(JSON.stringify(r) + "\n");
 proc.stdin.end();
 
 let out = "";
@@ -77,5 +99,23 @@ check(
   // config_convert returns a JSON envelope: {"ok":true,...,"output":...}
   byId.get(5)?.result?.content?.[0]?.text?.includes('\\"a\\": 1'),
   "config_convert yaml->json",
+);
+check(
+  replies.some((r) => r.id === null && r.error?.code === -32700),
+  "parse error reply",
+);
+check(
+  byId.get(6)?.result?.isError === true &&
+    byId.get(6)?.result?.content?.[0]?.text?.includes('"markdown"'),
+  "mistyped argument named",
+);
+check(
+  byId.get(7)?.result?.content?.[0]?.text?.includes("params.name"),
+  "missing params named",
+);
+check(
+  byId.get(8)?.result?.isError === true &&
+    byId.get(8)?.result?.content?.[0]?.text?.includes('"to"'),
+  "bad enum named",
 );
 console.log("mcp smoke tests passed");
