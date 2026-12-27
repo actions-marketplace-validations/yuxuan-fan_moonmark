@@ -1,17 +1,19 @@
-## moonmark v0.36.2 — 性能优化、Action 修复、MCP 注册准备
+## moonmark v0.36.3 — YAML 修复与合并键、Action/MCP 健壮性
 
 MoonBit 写的 CommonMark Markdown 解析器 + HTML 渲染器，附 TOML / JSON /
 YAML 1.2 解析与互转、JSON Schema 校验和 ECMA-262 正则引擎。
 
-本版：JS 构建渲染性能约快 20%（100 KB 文档 CommonMark 约
-22.2 ms → 约 17.5 ms，GFM 约 28.0 ms → 约 23 ms，同机同法中位数，
-输出不变）；GitHub Action 检查脚本不再误扫构建产物/隐藏目录与
-代码块内链接示例，畸形编码与符号链接环不再崩溃/死循环；
-MCP server 补注册表元数据并修 `ping` 协议缺陷。
-GitHub Action：`uses: yuxuan-fan/moonmark@v0.36.2`。
-VS Code 扩展附 `moonmark-0.36.2.vsix`、WebAssembly 组件附
-`moonmark.component.wasm`。二进制、库版本与 mooncakes 发布版均为 0.36.2
-（npm 版停在 0.35.0，随后跟上）。
+本版：修复 YAML 多行 plain scalar 在续行上合法 `:` 被误报的问题
+（外部用户用 `src/config` 审计 K8s / Argo CD 清单时报告并定位）；
+YAML 合并键 `<<` 按 PyYAML / go-yaml 语义合并进外层映射，锚点复用
+配置段不再多出一层 `<<`；GitHub Action 断链检查补引用式链接与原始
+HTML 链接、配置写错直接报错不再绿灯放行；MCP server 参数写错时
+报错点名参数；VS Code 预览原地更新保滚动、相对链接可打开目标文件；
+文档站模板摩擦修复与反馈回路（issue 模板、Action 报告链接）。
+GitHub Action：`uses: yuxuan-fan/moonmark@v0.36.3`。
+VS Code 扩展附 `moonmark-0.36.3.vsix`、WebAssembly 组件附
+`moonmark.component.wasm`。二进制、库版本与 mooncakes 发布版均为 0.36.3
+（npm 版停在 0.35.0）。
 
 ### 下载
 

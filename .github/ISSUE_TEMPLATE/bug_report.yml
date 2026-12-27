@@ -32,7 +32,7 @@ body:
     id: version
     attributes:
       label: 版本与入口
-      description: 例如 mooncakes 0.36.2 / npm 0.35.0 / Action v0.36.2 / CLI / 在线编辑器
-      placeholder: "0.36.2, GitHub Action"
+      description: 例如 mooncakes 0.36.3 / npm 0.35.0 / Action v0.36.3 / CLI / 在线编辑器
+      placeholder: "0.36.3, GitHub Action"
     validations:
       required: true

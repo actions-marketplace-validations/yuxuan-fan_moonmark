@@ -10,7 +10,7 @@ example.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: yuxuan-fan/moonmark@v0.36.2
+- uses: yuxuan-fan/moonmark@v0.36.3
   with:
     paths: docs README.md
     fail-on: any   # any | lint | links | headings | never
