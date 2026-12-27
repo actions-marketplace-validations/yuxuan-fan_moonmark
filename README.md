@@ -307,13 +307,19 @@ sh scripts/moonmark docs docs-src /tmp/my-docs   # 文档站生成
 （旧入口 `moon run cmd/main -- ...` 同样可用）。
 CLI 逻辑在库模块 `src/cli.mbt`，两个入口共用。
 
-克隆仓库后：
+克隆仓库后复现（需要 MoonBit 工具链，`moonc` 不低于 v1.0.0-rc3；
+`moon version --all` 可查）：
 
 ```sh
-moon test        # 全部测试
-moon check       # 类型检查
+moon check --deny-warn   # 类型检查，0 错误 0 警告
+moon test                # 全部测试（4716 个）
+moon run cmd/moonmark -- render --gfm "# Hello *world*"   # 最小示例
 sh demo/build.sh && cd demo && python3 -m http.server 8000   # 本地演示
 ```
+
+CI（`.github/workflows/stable_check.yml`）在 Linux / macOS / Windows
+三平台跑同样的 check、格式检查与测试（含 release 模式），并构建
+原生 CLI 二进制；JS 入口（Action / MCP / VS Code）另有冒烟测试 job。
 
 ## 性能
 
