@@ -158,11 +158,13 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
   本地与自定义标签
 - YAML / TOML / JSON 任意互转（见配置转换工具）
 
-> 真实使用：外部项目 latticelog 已将 `src/config` 的
-> `yaml_parse_all` 集成进其离线 Kubernetes YAML 审计流程
-> （[issue #4](https://github.com/yuxuan-fan/moonmark/issues/4)）；
-> 据其作者实测，ingress-nginx 与 cert-manager 清单与 PyYAML
-> 对拍 0 差异。
+> 真实使用：外部项目 [latticelog](https://github.com/wehhew/latticelog)
+> 用 `src/config` 的 `yaml_parse_all` 解析多文档 Kubernetes YAML，
+> 配合其自身的 RBAC 审计规则，做成离线审计示例
+> [k8s_yaml_audit](https://github.com/wehhew/latticelog/tree/main/examples/k8s_yaml_audit)
+> （纯 MoonBit、单 Wasm-GC 二进制）。据其作者实测，Argo CD v2.13.3
+> 官方 install.yaml 59/59 文档、ingress-nginx 与 cert-manager 清单
+> 均与 PyYAML 对拍 0 差异（[issue #4](https://github.com/yuxuan-fan/moonmark/issues/4)）。
 
 ### 校验与正则
 
