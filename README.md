@@ -110,7 +110,7 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171** |
 | YAML 1.2（yaml-test-suite） | 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展 |
-| `moon test` | **4715 个测试全部通过** |
+| `moon test` | **4716 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 比对方式与记账，如实说明：
@@ -153,7 +153,7 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 - **JSON**：严格 RFC 8259 解析与序列化
 - **YAML** 1.2：`yaml_parse` / `yaml_parse_all` / `yaml_to_json`；
   支持块/流集合、块标量、锚点别名、多文档、显式 `?` 键、复杂键、
-  多行标量折叠、`%YAML`/`%TAG`/保留指令与标签句柄解析、
+  多行标量折叠、合并键 `<<`、`%YAML`/`%TAG`/保留指令与标签句柄解析、
   核心标签及 `!!binary`/`!!timestamp`/`!!set`/`!!omap`/`!!pairs`、
   本地与自定义标签
 - YAML / TOML / JSON 任意互转（见配置转换工具）

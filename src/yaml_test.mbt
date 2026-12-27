@@ -770,3 +770,79 @@ test "yaml: folded plain scalar colon on continuation line" {
   // when a continuation line follows.
   assert_true(yaml_is_err("a: b: c\n  continuation\n"))
 }
+
+///|
+test "yaml: merge keys" {
+  // A plain `<<` key merges its mapping value into the
+  // enclosing mapping (the YAML merge type, as in PyYAML and
+  // go-yaml); explicit keys win whatever the order, and in a
+  // sequence of mappings the earlier ones win.
+  let obj = fn(pairs : Array[(String, @moonmark.JsonValue)]) {
+    @moonmark.JsonValue::Object(Map(pairs))
+  }
+  let int = fn(n : Int64) { @moonmark.JsonValue::Int(n) }
+  assert_eq(
+    @moonmark.yaml_parse(
+      "base: &b\n  x: 1\n  y: 2\nderived:\n  <<: *b\n  y: 3\n",
+    ),
+    Ok(
+      obj([
+        ("base", obj([("x", int(1)), ("y", int(2))])),
+        ("derived", obj([("x", int(1)), ("y", int(3))])),
+      ]),
+    ),
+  )
+  // Explicit key before the merge still wins.
+  assert_eq(
+    @moonmark.yaml_parse("b: &b {x: 1, y: 2}\nd:\n  y: 3\n  <<: *b\n"),
+    Ok(
+      obj([
+        ("b", obj([("x", int(1)), ("y", int(2))])),
+        ("d", obj([("y", int(3)), ("x", int(1))])),
+      ]),
+    ),
+  )
+  // Sequence of mappings: earlier wins.
+  assert_eq(
+    @moonmark.yaml_parse(
+      "a: &a {x: 1}\nb: &b {x: 2, y: 2}\nc:\n  <<: [*a, *b]\n",
+    ),
+    Ok(
+      obj([
+        ("a", obj([("x", int(1))])),
+        ("b", obj([("x", int(2)), ("y", int(2))])),
+        ("c", obj([("x", int(1)), ("y", int(2))])),
+      ]),
+    ),
+  )
+  // Flow mapping and sequence-item mapping merges.
+  assert_eq(
+    @moonmark.yaml_parse("b: &b {x: 1}\nd: {<<: *b, y: 2}\n"),
+    Ok(
+      obj([
+        ("b", obj([("x", int(1))])),
+        ("d", obj([("x", int(1)), ("y", int(2))])),
+      ]),
+    ),
+  )
+  assert_eq(
+    @moonmark.yaml_parse("b: &b {x: 1}\nitems:\n  - <<: *b\n    y: 2\n"),
+    Ok(
+      obj([
+        ("b", obj([("x", int(1))])),
+        (
+          "items",
+          @moonmark.JsonValue::Array([obj([("x", int(1)), ("y", int(2))])]),
+        ),
+      ]),
+    ),
+  )
+  // A quoted `<<` is a literal key, not a merge.
+  assert_eq(
+    @moonmark.yaml_parse("d:\n  '<<': 1\n"),
+    Ok(obj([("d", obj([("<<", int(1))]))])),
+  )
+  // A non-mapping merge value is an error.
+  assert_true(yaml_is_err("d:\n  <<: 42\n"))
+  assert_true(yaml_is_err("d:\n  <<: [42]\n"))
+}

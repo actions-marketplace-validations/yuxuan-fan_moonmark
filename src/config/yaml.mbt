@@ -431,6 +431,10 @@ priv struct YamlKeyValue {
   has_value : Bool
   line : Int32
   value_col : Int32
+  // True for a merge key: a plain `<<` key (or one tagged
+  // `!!merge`), whose mapping value is merged into the
+  // enclosing mapping instead of stored under `<<`.
+  merge : Bool
 }
 
 ///|
@@ -831,12 +835,13 @@ fn YamlParser::parse_mapping(
   first : YamlKeyValue?,
 ) -> JsonValue raise {
   let table : Map[String, JsonValue] = Map([])
+  let merges : Array[(Int32, Int32, JsonValue)] = []
   let mut pending = first
   while true {
     match pending {
       Some(e) => {
         pending = None
-        self.parse_mapping_entry_value(table, e, indent, depth)
+        self.parse_mapping_entry_value(table, merges, e, indent, depth)
       }
       None => {
         self.skip_blank()
@@ -867,19 +872,23 @@ fn YamlParser::parse_mapping(
         let chars = self.lines[self.pos]
         yaml_check_explicit_tab(chars, self.pos, indent)
         if yaml_starts_explicit_entry(chars, indent) {
-          let (key, value) = self.parse_explicit_entry(indent, depth)
-          table[key] = value
+          let (key, value, merge) = self.parse_explicit_entry(indent, depth)
+          if merge {
+            merges.push((yaml_table_len(table), self.pos - 1, value))
+          } else {
+            table[key] = value
+          }
         } else {
           // An implicit entry; `yaml_parse_entry` reports a
           // missing `:` (a bare scalar line at this indent is
           // a malformed entry, not the end of the mapping).
           let e = self.yaml_parse_entry(chars, self.pos, indent, depth)
-          self.parse_mapping_entry_value(table, e, indent, depth)
+          self.parse_mapping_entry_value(table, merges, e, indent, depth)
         }
       }
     }
   }
-  JsonValue::Object(table)
+  JsonValue::Object(yaml_apply_merges(table, merges))
 }
 
 ///|
@@ -891,6 +900,7 @@ fn YamlParser::parse_mapping(
 fn YamlParser::parse_mapping_entry_value(
   self : YamlParser,
   table : Map[String, JsonValue],
+  merges : Array[(Int32, Int32, JsonValue)],
   e : YamlKeyValue,
   indent : Int32,
   depth : Int32,
@@ -906,13 +916,115 @@ fn YamlParser::parse_mapping_entry_value(
       false,
       true,
     )
-    table[e.key] = value
+    yaml_store_entry(table, merges, e, value)
   } else {
     // No value on the entry's own line: a nested block on the
     // following lines, an indentless sequence, a tagged or
     // anchored node at this indent, or null.
-    table[e.key] = self.parse_following_node(indent, depth, true)
+    let value = self.parse_following_node(indent, depth, true)
+    yaml_store_entry(table, merges, e, value)
   }
+}
+
+///|
+/// Store one parsed mapping entry: a merge key's value is
+/// queued for `yaml_apply_merges` (with the position it
+/// appeared at, so merged keys keep their place), any other
+/// entry goes into the table.
+fn yaml_store_entry(
+  table : Map[String, JsonValue],
+  merges : Array[(Int32, Int32, JsonValue)],
+  e : YamlKeyValue,
+  value : JsonValue,
+) -> Unit {
+  if e.merge {
+    merges.push((yaml_table_len(table), e.line, value))
+  } else {
+    table[e.key] = value
+  }
+}
+
+///|
+/// Number of entries in a mapping table under construction.
+fn yaml_table_len(table : Map[String, JsonValue]) -> Int32 {
+  let mut n = 0
+  for (_k, _v) in table {
+    n += 1
+  }
+  n
+}
+
+///|
+/// True for the `!!merge` tag (normalized form).
+fn yaml_is_merge_tag(tag : String) -> Bool {
+  tag == "tag:yaml.org,2002:merge"
+}
+
+///|
+/// Apply queued merge keys (`<<`) to a mapping table. Each
+/// merge value is a mapping, or a sequence of mappings whose
+/// earlier entries win; keys already present as explicit
+/// entries always win over merged ones, whatever the order.
+/// Merged keys are inserted at the position the `<<` entry
+/// appeared. A merge value that is not a mapping (or a
+/// sequence of mappings) is an error, as in other YAML
+/// processors.
+fn yaml_apply_merges(
+  table : Map[String, JsonValue],
+  merges : Array[(Int32, Int32, JsonValue)],
+) -> Map[String, JsonValue] raise {
+  if merges.length() == 0 {
+    return table
+  }
+  let merged : Array[(Int32, String, JsonValue)] = []
+  let seen : Map[String, Bool] = Map([])
+  for (pos, line, value) in merges {
+    let sources : Array[Map[String, JsonValue]] = match value {
+      Object(t) => [t]
+      Array(items) => {
+        let out = []
+        for item in items {
+          match item {
+            Object(t) => out.push(t)
+            _ =>
+              yaml_fail_at(
+                line, 1, "merge key value must be a mapping or a sequence of mappings",
+              )
+          }
+        }
+        out
+      }
+      _ =>
+        yaml_fail_at(
+          line, 1, "merge key value must be a mapping or a sequence of mappings",
+        )
+    }
+    for src in sources {
+      for (k, v) in src {
+        if table.get(k) is None && seen.get(k) is None {
+          seen[k] = true
+          merged.push((pos, k, v))
+        }
+      }
+    }
+  }
+  let out : Map[String, JsonValue] = Map([])
+  let mut i = 0
+  for (k, v) in table {
+    for (pos, mk, mv) in merged {
+      if pos == i {
+        out[mk] = mv
+      }
+    }
+    out[k] = v
+    i += 1
+  }
+  for (pos, mk, mv) in merged {
+    if pos >= i {
+      out[mk] = mv
+    }
+  }
+  out
 }
 
 ///|
@@ -1022,7 +1134,7 @@ fn YamlParser::parse_explicit_entry(
   self : YamlParser,
   indent : Int32,
   depth : Int32,
-) -> (String, JsonValue) raise {
+) -> (String, JsonValue, Bool) raise {
   let qline = self.pos
   let chars = self.lines[qline]
   let mut i = indent + 1
@@ -1035,11 +1147,11 @@ fn YamlParser::parse_explicit_entry(
     // following lines, or null when there is none.
     self.skip_blank()
     if self.pos >= self.lines.length() || self.is_doc_marker(self.pos) {
-      return ("null", JsonValue::Null)
+      return ("null", JsonValue::Null, false)
     }
     let kind = self.indent_of(self.pos)
     if kind < indent || (kind == indent && !self.is_seq_item(self.pos, indent)) {
-      return ("null", JsonValue::Null)
+      return ("null", JsonValue::Null, false)
     }
     // A sequence at the `?` indent is the key
     // (yaml-test-suite 6PBE: zero-indented sequences in
@@ -1048,8 +1160,8 @@ fn YamlParser::parse_explicit_entry(
     let key_value = self.parse_block(depth + 1, indent)
     let key = yaml_key_string(key_value)
     return match self.colon_line_col(indent) {
-      Some(_) => (key, self.parse_explicit_value(indent, depth))
-      None => (key, JsonValue::Null)
+      Some(_) => (key, self.parse_explicit_value(indent, depth), false)
+      None => (key, JsonValue::Null, false)
     }
   }
   // A key on the `?` line, possibly with a tag/anchor prefix.
@@ -1069,11 +1181,11 @@ fn YamlParser::parse_explicit_entry(
     // node on the following lines.
     self.skip_blank()
     if self.pos >= self.lines.length() || self.is_doc_marker(self.pos) {
-      return ("null", JsonValue::Null)
+      return ("null", JsonValue::Null, false)
     }
     let kind = self.indent_of(self.pos)
     if kind <= indent {
-      return ("null", JsonValue::Null)
+      return ("null", JsonValue::Null, false)
     }
     let node = self.parse_block(depth + 1, indent)
     let node = yaml_apply_tag_to_node(tag, node, qline)
@@ -1083,8 +1195,8 @@ fn YamlParser::parse_explicit_entry(
     }
     let key = yaml_key_string(node)
     return match self.colon_line_col(indent) {
-      Some(_) => (key, self.parse_explicit_value(indent, depth))
-      None => (key, JsonValue::Null)
+      Some(_) => (key, self.parse_explicit_value(indent, depth), false)
+      None => (key, JsonValue::Null, false)
     }
   }
   // The key node on the `?` line. `end_line` / `end_col` is
@@ -1149,6 +1261,7 @@ fn YamlParser::parse_explicit_entry(
     None => ()
   }
   let key = yaml_key_string(key_value)
+  let merge = (is_plain && key == "<<" && tag == "") || yaml_is_merge_tag(tag)
   // A `:` after the key on its own line is the value
   // separator — except for a plain scalar key, where it is an
   // error (a plain key's `:` must be on a following line).
@@ -1181,12 +1294,13 @@ fn YamlParser::parse_explicit_entry(
       // following lines, an indentless sequence, a tagged or
       // anchored node at this indent, or null.
       self.pos = end_line + 1
-      (key, self.parse_following_node(indent, depth, true))
+      (key, self.parse_following_node(indent, depth, true), merge)
     } else {
       self.pos = end_line + 1
       (
         key,
         self.parse_value(echars, end_line, v, indent, indent, depth, true, true),
+        merge,
       )
     }
   } else if k < echars.length() && echars[k] != '#' {
@@ -1196,8 +1310,8 @@ fn YamlParser::parse_explicit_entry(
     // indent.
     self.skip_blank()
     match self.colon_line_col(indent) {
-      Some(_) => (key, self.parse_explicit_value(indent, depth))
-      None => (key, JsonValue::Null)
+      Some(_) => (key, self.parse_explicit_value(indent, depth), merge)
+      None => (key, JsonValue::Null, merge)
     }
   }
 }
@@ -1430,15 +1544,31 @@ fn YamlParser::yaml_parse_entry(
     }
     self.pos = line + 1
     if i >= chars.length() || chars[i] == '#' {
-      return YamlKeyValue::{ key, has_value: false, line, value_col: i, }
+      return YamlKeyValue::{
+        key,
+        has_value: false,
+        line,
+        value_col: i,
+        merge: false,
+      }
     } else {
-      return YamlKeyValue::{ key, has_value: true, line, value_col: i, }
+      return YamlKeyValue::{
+        key,
+        has_value: true,
+        line,
+        value_col: i,
+        merge: false,
+      }
     }
   }
   if i >= chars.length() || chars[i] == '#' {
     yaml_fail_at(line, i + 1, "expected ':' in mapping entry")
   }
-  // The key node, and where it ended.
+  // The key node, and where it ended. `plain_key` holds the
+  // raw text when the key is a plain scalar (for merge-key
+  // detection: only a plain `<<` merges, a quoted one is a
+  // literal key).
+  let mut plain_key = ""
   let (key_value, end_line, end_col) : (JsonValue, Int32, Int32) = if chars[i] ==
     '\'' ||
     chars[i] == '"' {
@@ -1470,6 +1600,7 @@ fn YamlParser::yaml_parse_entry(
     (r.value, r.end_line, r.end_col)
   } else {
     let (text, end_col, _had) = yaml_plain_first_line(chars, i)
+    plain_key = text
     (JsonValue::String(text), line, end_col)
   }
   // Validate the tag against the key (it does not change the
@@ -1499,10 +1630,17 @@ fn YamlParser::yaml_parse_entry(
   if end_line == line {
     self.pos = line + 1
   }
+  let merge = (plain_key == "<<" && tag == "") || yaml_is_merge_tag(tag)
   if j >= echars.length() || echars[j] == '#' {
-    YamlKeyValue::{ key, has_value: false, line: end_line, value_col: j, }
+    YamlKeyValue::{
+      key,
+      has_value: false,
+      line: end_line,
+      value_col: j,
+      merge,
+    }
   } else {
-    YamlKeyValue::{ key, has_value: true, line: end_line, value_col: j, }
+    YamlKeyValue::{ key, has_value: true, line: end_line, value_col: j, merge, }
   }
 }
 
@@ -4204,6 +4342,7 @@ fn YamlParser::flow_mapping(
   depth : Int32,
 ) -> JsonValue raise {
   let table : Map[String, JsonValue] = Map([])
+  let merges : Array[(Int32, Int32, JsonValue)] = []
   self.flow_skip_ws(pos)
   if pos.line < self.lines.length() && self.lines[pos.line][pos.col] == '}' {
     pos.col += 1
@@ -4211,7 +4350,8 @@ fn YamlParser::flow_mapping(
   }
   let mut result : JsonValue = JsonValue::Null
   while true {
-    let key_value = self.flow_key(pos, depth)
+    let key_line = pos.line
+    let (key_value, merge) = self.flow_key(pos, depth)
     let key = yaml_key_string(key_value)
     self.flow_skip_ws(pos)
     if pos.line >= self.lines.length() {
@@ -4243,7 +4383,11 @@ fn YamlParser::flow_mapping(
     } else {
       yaml_fail_at(pos.line, pos.col + 1, "expected ':' in flow mapping")
     }
-    table[key] = value
+    if merge {
+      merges.push((yaml_table_len(table), key_line, value))
+    } else {
+      table[key] = value
+    }
     self.flow_skip_ws(pos)
     if pos.line >= self.lines.length() {
       yaml_fail_at(
@@ -4260,13 +4404,13 @@ fn YamlParser::flow_mapping(
         // A trailing comma is allowed in YAML flow
         // collections (yaml-test-suite 87E4, L9U5).
         pos.col += 1
-        result = JsonValue::Object(table)
+        result = JsonValue::Object(yaml_apply_merges(table, merges))
         break
       }
       continue
     } else if c3 == '}' {
       pos.col += 1
-      result = JsonValue::Object(table)
+      result = JsonValue::Object(yaml_apply_merges(table, merges))
       break
     } else {
       yaml_fail_at(pos.line, pos.col + 1, "expected ',' or '}' in flow mapping")
@@ -4310,7 +4454,8 @@ fn YamlParser::flow_sequence(
     let item_start_line = pos.line
     let item_start_col = pos.col
     let item = if starts_explicit {
-      self.flow_key(pos, depth + 1)
+      let (v, _merge) = self.flow_key(pos, depth + 1)
+      v
     } else {
       self.flow_value(pos, depth + 1)
     }
@@ -4368,7 +4513,13 @@ fn YamlParser::flow_sequence(
       } else {
         self.flow_value(pos, depth + 1)
       }
-      items.push(JsonValue::Object(Map([(key, value)])))
+      if plain_start && key == "<<" {
+        // `[<<: *anchor]`: a merge key as the single pair.
+        let merged = yaml_apply_merges(Map([]), [(0, item_start_line, value)])
+        items.push(JsonValue::Object(merged))
+      } else {
+        items.push(JsonValue::Object(Map([(key, value)])))
+      }
     } else {
       items.push(item)
     }
@@ -4431,7 +4582,7 @@ fn YamlParser::flow_key(
   self : YamlParser,
   pos : YamlFlowPos,
   depth : Int32,
-) -> JsonValue raise {
+) -> (JsonValue, Bool) raise {
   self.flow_skip_ws(pos)
   if pos.line >= self.lines.length() {
     yaml_fail_at(pos.line - 1, 1, "unexpected end of input in flow collection")
@@ -4439,7 +4590,7 @@ fn YamlParser::flow_key(
   let chars = self.lines[pos.line]
   let c = chars[pos.col]
   if c == ':' || c == ',' || c == '}' {
-    return JsonValue::Null
+    return (JsonValue::Null, false)
   }
   if c == '?' &&
     (
@@ -4458,9 +4609,9 @@ fn YamlParser::flow_key(
     }
     let c2 = self.lines[pos.line][pos.col]
     if c2 == ':' || c2 == ',' || c2 == '}' {
-      return JsonValue::Null
+      return (JsonValue::Null, false)
     }
-    return self.flow_value(pos, depth)
+    return (self.flow_value(pos, depth), false)
   }
   // A tag and/or anchor may prefix the key. When there is
   // none, this returns the position unchanged.
@@ -4485,8 +4636,9 @@ fn YamlParser::flow_key(
       Some(name) => self.anchors[name] = JsonValue::Null
       None => ()
     }
-    return key_value
+    return (key_value, false)
   }
+  let mut plain_key = ""
   let key_value : JsonValue = if c2 == '\'' || c2 == '"' {
     // A quoted key in flow context may span lines, as a
     // quoted value may (yaml-test-suite 8UDB). The
@@ -4516,14 +4668,16 @@ fn YamlParser::flow_key(
     self.flow_value(pos, depth)
   } else {
     // A plain scalar key: the raw text.
-    JsonValue::String(self.flow_plain(pos))
+    let text = self.flow_plain(pos)
+    plain_key = text
+    JsonValue::String(text)
   }
   let key_value = yaml_apply_tag_to_node(tag, key_value, pos.line)
   match anchor {
     Some(name) => self.anchors[name] = key_value
     None => ()
   }
-  key_value
+  (key_value, (plain_key == "<<" && tag == "") || yaml_is_merge_tag(tag))
 }
 
 ///|
