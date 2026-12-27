@@ -158,6 +158,12 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
   本地与自定义标签
 - YAML / TOML / JSON 任意互转（见配置转换工具）
 
+> 真实使用：外部项目 latticelog 已将 `src/config` 的
+> `yaml_parse_all` 集成进其离线 Kubernetes YAML 审计流程
+> （[issue #4](https://github.com/yuxuan-fan/moonmark/issues/4)）；
+> 据其作者实测，ingress-nginx 与 cert-manager 清单与 PyYAML
+> 对拍 0 差异。
+
 ### 校验与正则
 
 - **JSON Schema**：交付目标为完整 draft 2020-12 兼容。
