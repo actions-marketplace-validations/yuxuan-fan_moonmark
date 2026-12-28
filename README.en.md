@@ -9,6 +9,8 @@ Use it as a library, a CLI, or try it in the browser. Version v0.36.3.
 - Comparison (measured): https://yuxuan-fan.github.io/moonmark/compare.html
 - Guide / API: https://yuxuan-fan.github.io/moonmark/guide.html
 
+[![moonmark online editor: type Markdown on the left, live preview on the right](assets/editor-demo.gif)](https://yuxuan-fan.github.io/moonmark/)
+
 ## GitHub Action: check Markdown in CI
 
 Listed on the [GitHub Marketplace](https://github.com/marketplace/actions/moonmark-markdown-check).

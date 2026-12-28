@@ -17,6 +17,8 @@ TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库�
 [工具集](https://yuxuan-fan.github.io/moonmark/tools.html) ·
 [English](README.en.md)
 
+[![moonmark 在线编辑器：左侧输入 Markdown，右侧实时预览](assets/editor-demo.gif)](https://yuxuan-fan.github.io/moonmark/)
+
 ## 先看实测
 
 数字都是实测的，测试都在仓库里，可以自己跑（`moon test`）；
