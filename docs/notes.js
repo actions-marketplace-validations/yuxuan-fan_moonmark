@@ -1,7 +1,7 @@
 // moonmark notes app: the page owns storage (localStorage)
 // and the DOM; rendering, wikilinks, backlinks, tags and
 // search all come from the MoonBit engine (moonmark_notes).
-import { moonmark_notes } from "./engine.js?v=20261228";
+import { moonmark_notes } from "./engine.js?v=20261228b";
 
 const STORAGE_KEY = "moonmark-notes-v1";
 const SEED = [
@@ -146,5 +146,27 @@ $("preview").addEventListener("click", (event) => {
   if (target) { current = target[0]; refresh(); }
 });
 
-$("status").textContent = "引擎就绪（MoonBit 本地计算）。笔记保存在此浏览器，不上传。";
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("export-note").addEventListener("click", () => {
+  const entry = vault.find(([title]) => title === current);
+  if (entry) download(`${slug(entry[0]) || "note"}.md`, entry[1], "text/markdown");
+});
+$("export-all").addEventListener("click", () => {
+  download("moonmark-notes.json",
+    JSON.stringify(vault.map(([title, body]) => ({ title, body })), null, 2),
+    "application/json");
+});
+$("restore-seed").addEventListener("click", () => {
+  if (!confirm("恢复预置示例笔记？当前全部笔记将被替换，建议先导出备份。")) return;
+  vault = structuredClone(SEED);
+  current = vault[0][0];
+  save(); refresh();
+});
+
+$("status").textContent = "引擎就绪（MoonBit 本地计算）。笔记只保存在此浏览器 localStorage，不上传；清浏览器数据会丢失，请用导出备份。";
 refresh();

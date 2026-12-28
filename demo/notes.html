@@ -70,6 +70,12 @@
         <button class="btn primary" id="new-note" type="button">新建笔记</button>
         <button class="btn" id="delete-note" type="button">删除</button>
       </div>
+      <div class="row">
+        <button class="btn" id="export-note" type="button">导出当前 .md</button>
+        <button class="btn" id="export-all" type="button">导出全部 .json</button>
+        <button class="btn" id="restore-seed" type="button">恢复示例笔记</button>
+      </div>
+      <p class="hint">首次打开预置 4 篇示例笔记（MoonBit / moonmark / WebAssembly / 随手记），可直接改或删。笔记只保存在此浏览器的 localStorage，不上传、不跨设备同步；清浏览器数据会丢失，重要内容请导出备份。</p>
       <div class="meta" id="graph-meta"></div>
     </section>
 
@@ -88,6 +94,6 @@
   </div>
   <p class="hint" id="status">引擎加载中…</p>
 </div>
-<script type="module" src="./notes.js?v=20261228"></script>
+<script type="module" src="./notes.js?v=20261228b"></script>
 </body>
 </html>
