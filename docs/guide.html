@@ -161,7 +161,7 @@ core 876 KB、config 4,743 KB、regex 3,905 KB、
 依赖图；最终产物大小仍取决于实际调用了什么。</p>
 <p>JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
 附类型声明）。注意 npm 当前是 <strong>0.35.0</strong>，落后于 MoonBit 包 /
-CLI / GitHub Action 的 <strong>0.36.3</strong>：</p>
+CLI / GitHub Action 的 <strong>0.37.0</strong>：</p>
 <pre><code class="language-sh">npm install moonmark
 </code></pre>
 <pre><code class="language-js"><span class="tok-k">import</span> { render } from <span class="tok-s">"moonmark"</span>;
@@ -235,13 +235,13 @@ GFM / 高亮 / 扩展语法 / 数学公式可在设置里逐项开关
 不需要 vsce）：</p>
 <pre><code class="language-sh">cd vscode
 node build.mjs --vsix
-code --install-extension moonmark-0.36.3.vsix
+code --install-extension moonmark-0.37.0.vsix
 </code></pre>
 <h2 id="webassembly-组件（component-model）">WebAssembly 组件（Component Model）</h2>
 <p>moonmark 也可以打包成 WebAssembly 组件，供任何支持 Component
 Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
 不需要宿主有 MoonBit 或 WASI 运行时。接口用 WIT 定义在
-<code>wit/moonmark.wit</code>（包 <code>moonmark:markdown@0.36.3</code>）：</p>
+<code>wit/moonmark.wit</code>（包 <code>moonmark:markdown@0.37.0</code>）：</p>
 <ul>
 <li><code>render(markdown) -&gt; string</code>：CommonMark 渲染为 HTML</li>
 <li><code>render-gfm(markdown) -&gt; string</code>：GFM 扩展开启的渲染</li>
@@ -255,7 +255,7 @@ Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
 <pre><code class="language-sh">sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm
 sh scripts/test_component.sh    # wasmtime 宿主实测
 
-wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.3(&quot;# Hello *world*&quot;)' \
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.37.0(&quot;# Hello *world*&quot;)' \
   dist/moonmark.component.wasm
 </code></pre>
 <p>原理：MoonBit 本身没有组件目标，走官方路径——wit-bindgen 的

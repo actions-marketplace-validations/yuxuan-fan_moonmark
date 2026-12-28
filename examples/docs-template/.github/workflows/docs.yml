@@ -16,14 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Check Markdown
-        uses: yuxuan-fan/moonmark@v0.36.3
+        uses: yuxuan-fan/moonmark@v0.37.0
         with:
           paths: docs
       - uses: actions/checkout@v5
         with:
           repository: yuxuan-fan/moonmark
           # Generator tracks main so template fixes land without
-          # a release; pin a tag here (e.g. v0.36.3) to freeze it.
+          # a release; pin a tag here (e.g. v0.37.0) to freeze it.
           ref: main
           path: .moonmark
       - name: Install MoonBit toolchain

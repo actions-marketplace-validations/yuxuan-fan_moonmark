@@ -1,3 +1,21 @@
+## 0.37.0 — 2026-12-28
+
+- Wiki 渲染与标题 ID（opt-in，测试总数 4716 -> 4730 的一部分）：
+  `render_wiki` 渲染 `[[页面]]`、`[[页面|标签]]`、`[[页面#章节]]`
+  与 `[[#章节]]`，并给标题加 GitHub 风格 `id`（与目录锚点一致，
+  重名加后缀）；`render_with_heading_ids` 只加标题 `id`。默认
+  `render` / `render_gfm` 输出不变。
+- YAML 键源位置：`yaml_key_locations` 给出块式映射每个键的路径
+  与行/列（如 `spec.containers[0].image`），含序列项与多文档；
+  流式集合内的键不报告，边界在 API 文档写明；非法 YAML 返回
+  解析错误。
+- K8s YAML 审计示例：`examples/k8s-yaml-audit/` 只依赖
+  `src/config` 解析多文档清单并做两条示例检查，解析与审计逻辑
+  分工写清。
+- 性能：`process_emphasis` 的 `openers_bottom` 改惰性分配。
+- YAML 套件记账表述改精准：343 个逐字嵌入用例全过，另有行为
+  已覆盖但未逐字嵌入的用例按名记账，不声称全量通过。
+
 ## 0.36.3 — 2026-12-27
 
 - YAML 合并键 `<<`（测试总数 4715 -> 4716）：平写 `<<`（或

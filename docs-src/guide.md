@@ -86,7 +86,7 @@ core 876 KB、config 4,743 KB、regex 3,905 KB、
 
 JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
 附类型声明）。注意 npm 当前是 **0.35.0**，落后于 MoonBit 包 /
-CLI / GitHub Action 的 **0.36.3**：
+CLI / GitHub Action 的 **0.37.0**：
 
 ```sh
 npm install moonmark
@@ -195,7 +195,7 @@ JS 构建，全部本地运行：
 ```sh
 cd vscode
 node build.mjs --vsix
-code --install-extension moonmark-0.36.3.vsix
+code --install-extension moonmark-0.37.0.vsix
 ```
 
 ## WebAssembly 组件（Component Model）
@@ -203,7 +203,7 @@ code --install-extension moonmark-0.36.3.vsix
 moonmark 也可以打包成 WebAssembly 组件，供任何支持 Component
 Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
 不需要宿主有 MoonBit 或 WASI 运行时。接口用 WIT 定义在
-`wit/moonmark.wit`（包 `moonmark:markdown@0.36.3`）：
+`wit/moonmark.wit`（包 `moonmark:markdown@0.37.0`）：
 
 - `render(markdown) -> string`：CommonMark 渲染为 HTML
 - `render-gfm(markdown) -> string`：GFM 扩展开启的渲染
@@ -219,7 +219,7 @@ Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
 sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm
 sh scripts/test_component.sh    # wasmtime 宿主实测
 
-wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.3("# Hello *world*")' \
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.37.0("# Hello *world*")' \
   dist/moonmark.component.wasm
 ```
 

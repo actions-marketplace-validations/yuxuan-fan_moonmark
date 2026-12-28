@@ -1,14 +1,14 @@
 # moonmark 🌙
 
 [![CI](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml/badge.svg)](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml)
-[![mooncakes](https://img.shields.io/badge/mooncakes-v0.36.3-blue)](https://mooncakes.io/docs/yuxuan-fan/moonmark)
+[![mooncakes](https://img.shields.io/badge/mooncakes-v0.37.0-blue)](https://mooncakes.io/docs/yuxuan-fan/moonmark)
 [![CommonMark](https://img.shields.io/badge/CommonMark-655%2F655-brightgreen)](#先看实测)
 [![tests](https://img.shields.io/badge/tests-4730%20passing-brightgreen)](#先看实测)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，外加
 TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库使用，
-自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.3。
+自带命令行工具，也能在浏览器里直接试。当前版本 v0.37.0。
 
 [在线编辑器](https://yuxuan-fan.github.io/moonmark/) ·
 [使用指南](https://yuxuan-fan.github.io/moonmark/guide.html) ·
@@ -38,7 +38,7 @@ TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库�
 | YAML 1.2 | yaml-test-suite **343 个逐字嵌入用例全部通过**（边界见下） |
 | 测试与检查 | `moon test` **4730 个测试全部通过**；`moon check --deny-warn` 0 警告 |
 | 真实使用 | 外部项目 latticelog 用它做离线 K8s YAML 审计；据其作者实测，Argo CD 官方清单 59/59 文档、ingress-nginx 与 cert-manager 清单均与 PyYAML 对拍 0 差异 |
-| 性能 | native release 渲染 100 KB 文档约 1.68 ms（2026-12-27 中位值，方法见「性能」） |
+| 性能 | native release 渲染 100 KB 文档约 1.63 ms（2026-12-28 中位值，方法见「性能」） |
 
 输入 Markdown，输出 HTML（`moonmark render --gfm` 实测）：
 
@@ -62,7 +62,7 @@ TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库�
 > - YAML 的交付目标是完整 1.2 兼容，但当前是 343 个嵌入用例全过，
 >   不声称 yaml-test-suite 全量通过；未嵌入用例在下文按名记账。
 > - npm 包停在 0.35.0，落后于 MoonBit 包 / CLI / GitHub Action 的
->   0.36.3，各处数字以对应版本为准。
+>   0.37.0，各处数字以对应版本为准。
 > - VS Code 扩展尚未上架 Marketplace，先用 `.vsix` 本地安装。
 > - HTML → Markdown 与配置格式互转保留含义、不保证无损，
 >   损失清单见下文对应小节。
@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: yuxuan-fan/moonmark@v0.36.3
+      - uses: yuxuan-fan/moonmark@v0.37.0
         with:
           paths: docs README.md   # 空格分隔的文件或目录，默认 "."
           fail-on: any            # any | lint | links | headings | never，默认 any
@@ -124,7 +124,7 @@ moon add yuxuan-fan/moonmark
 
 JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
 附类型声明）。注意版本节奏不同：npm 当前是 **0.35.0**，
-MoonBit 包、CLI 与 GitHub Action 是 **0.36.3**；对照页的
+MoonBit 包、CLI 与 GitHub Action 是 **0.37.0**；对照页的
 合规与性能数字按 0.36.x 实测，npm 包以 0.35.0 为准：
 
 ```sh
@@ -338,8 +338,8 @@ Problems 面板，与命令行 `moonmark lint` 同一 linter），外加插入
 
 ```sh
 cd vscode
-node build.mjs --vsix   # 打包 moonmark-0.36.3.vsix（零依赖，无需 vsce）
-code --install-extension moonmark-0.36.3.vsix
+node build.mjs --vsix   # 打包 moonmark-0.37.0.vsix（零依赖，无需 vsce）
+code --install-extension moonmark-0.37.0.vsix
 ```
 
 细节与设置项见 [vscode/README.md](vscode/README.md)。
@@ -347,18 +347,18 @@ code --install-extension moonmark-0.36.3.vsix
 ### WebAssembly 组件（Component Model）
 
 moonmark 也可以打包成 WebAssembly 组件：接口用 WIT 定义
-（`wit/moonmark.wit`，包 `moonmark:markdown@0.36.3`），导出
+（`wit/moonmark.wit`，包 `moonmark:markdown@0.37.0`），导出
 `render` / `render-gfm` / `lint` / `version` 四个函数，
 `lint` 返回结构化问题列表（行号、规则、消息）。组件没有任何
 import，不需要文件系统、时钟或网络，任何支持 Component Model
 的宿主都能以零权限运行；只编译 `src/core` 子包，产物
-174,250 字节（gzip 约 67 KB）。
+151,981 字节（gzip 约 55 KB）。
 
 ```sh
 sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm（需 wasm-tools）
 sh scripts/test_component.sh    # wasmtime 宿主实测四个导出函数
 
-wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.3("# Hello *world*")' \
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.37.0("# Hello *world*")' \
   dist/moonmark.component.wasm
 ```
 
@@ -410,20 +410,20 @@ CI（`.github/workflows/stable_check.yml`）在 Linux / macOS / Windows
 
 ## 性能
 
-实测（2026-12-27，native release，中位值；完整表格与测量方法见
+实测（2026-12-28，native release，中位值；完整表格与测量方法见
 [性能基准页](https://yuxuan-fan.github.io/moonmark/benchmarks.html)）：
 
 | 操作 | 100 KB 文档 | 1 MB 文档 |
 | --- | --- | --- |
-| 解析（CommonMark） | 0.82 ms（125.2 MB/s） | 8.58 ms（122.2 MB/s） |
-| 渲染（CommonMark） | 1.68 ms（60.9 MB/s） | 18.17 ms（57.7 MB/s） |
-| 渲染（GFM，全部扩展） | 2.46 ms（41.6 MB/s） | 25.74 ms（40.7 MB/s） |
-| HTML → Markdown | 3.65 ms（28.1 MB/s） | 43.94 ms（23.9 MB/s） |
+| 解析（CommonMark） | 0.82 ms（125.6 MB/s） | 8.74 ms（120.0 MB/s） |
+| 渲染（CommonMark） | 1.63 ms（62.7 MB/s） | 17.2 ms（60.9 MB/s） |
+| 渲染（GFM，全部扩展） | 2.35 ms（43.7 MB/s） | 25.4 ms（41.3 MB/s） |
+| HTML → Markdown | 3.65 ms（28.1 MB/s） | 41.4 ms（25.3 MB/s） |
 
 浏览器引擎（node，同一份 100 KB 文档）：WebAssembly 构建
-（wasm-gc）渲染约 3.44 ms，JavaScript 回退构建约 6.18 ms，
-wasm 约快 1.8 倍；体积上 wasm 534,944 字节（gzip 203,052），
-JS 2,103,864 字节（gzip 260,084，debug 构建）——wasm 原始
+（wasm-gc）渲染约 3.03 ms，JavaScript 回退构建约 5.91 ms，
+wasm 约快 1.9 倍；体积上 wasm 536,960 字节（gzip 203,179），
+JS 2,188,466 字节（gzip 274,477，debug 构建）——wasm 原始
 体积约为 JS 的四分之一，gzip 后也更小。Unicode 属性/
 大小写折叠/emoji 序列与 HTML 实体等数据表以打包字符串
 （delta/varint 编码）存储、加载时解码一次，不再以元组

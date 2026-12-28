@@ -42,7 +42,7 @@ VS Code: no network access, no telemetry.
 ## Install from .vsix
 
 ```sh
-code --install-extension moonmark-0.36.3.vsix
+code --install-extension moonmark-0.37.0.vsix
 ```
 
 Or in VS Code: Extensions view → `...` menu → **Install from VSIX...**

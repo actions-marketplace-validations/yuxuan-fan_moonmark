@@ -14,7 +14,7 @@
 
 <!-- section:badges -->
 
-- v<span id="version-badge">0.36.3</span>
+- v<span id="version-badge">0.37.0</span>
 - 表格 / 删除线 / 任务列表 / 脚注
 - 定义列表 / 上标 / 下标 / 数学公式
 - TOML · JSON · YAML · JSON Schema
@@ -29,9 +29,9 @@
 
   moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
 
-- **1.68 ms**
+- **1.63 ms**
 
-  native release 渲染 100 KB 文档（60.9 MB/s，2026-12-27 实测）
+  native release 渲染 100 KB 文档（62.7 MB/s，2026-12-28 实测）
 
 - **59/59**
 
