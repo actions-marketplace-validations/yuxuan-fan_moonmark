@@ -5,11 +5,9 @@
 /// document; the primary handle `!` defaults to the prefix
 /// `!` (local tags), the secondary handle `!!` defaults to
 /// `tag:yaml.org,2002:`, and a named handle `!e!` must be
-/// declared before use. These are this project's own tests
-/// (the yaml-test-suite `%TAG` cases 5TYM, 6CK3, 6WLZ,
-/// 9WXW, C4HZ, CC74, P76L, U3C3, Z9M4 were not fetched
-/// verbatim, so they are not claimed as embedded; QLJ7 and
-/// 9HCY are embedded in yaml_suite_09 / yaml_suite_06).
+/// declared before use. These are this project's own tests;
+/// the yaml-test-suite `%TAG` cases are embedded verbatim in
+/// the yaml_suite_* files.
 ///
 /// Run `moon test` to execute.
 fn t144_is_err(s : String) -> Bool {
