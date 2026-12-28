@@ -1,0 +1,8 @@
+# Compiled bundles generated from the MoonBit sources; mark them so
+# repository language statistics reflect the authored code.
+demo/moonmark.js linguist-generated=true
+docs/moonmark.js linguist-generated=true
+npm/moonmark.mjs linguist-generated=true
+npm/moonmark.cjs linguist-generated=true
+demo/moonmark.wasm linguist-generated=true
+docs/moonmark.wasm linguist-generated=true
