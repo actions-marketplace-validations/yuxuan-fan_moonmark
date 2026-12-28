@@ -1,13 +1,65 @@
 # moonmark 🌙
 
-用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**。可作库使用，
-自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.3。[English](README.en.md)
+[![CI](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml/badge.svg)](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml)
+[![mooncakes](https://img.shields.io/badge/mooncakes-v0.36.3-blue)](https://mooncakes.io/docs/yuxuan-fan/moonmark)
+[![CommonMark](https://img.shields.io/badge/CommonMark-655%2F655-brightgreen)](#先看实测)
+[![tests](https://img.shields.io/badge/tests-4716%20passing-brightgreen)](#先看实测)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-- 在线编辑器：https://yuxuan-fan.github.io/moonmark/
-- 使用指南：https://yuxuan-fan.github.io/moonmark/guide.html
-- API 概览：https://yuxuan-fan.github.io/moonmark/api.html
-- 配置转换：https://yuxuan-fan.github.io/moonmark/config.html ·
-  工具集：https://yuxuan-fan.github.io/moonmark/tools.html
+用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，外加
+TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库使用，
+自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.3。
+
+[在线编辑器](https://yuxuan-fan.github.io/moonmark/) ·
+[使用指南](https://yuxuan-fan.github.io/moonmark/guide.html) ·
+[API 概览](https://yuxuan-fan.github.io/moonmark/api.html) ·
+[配置转换](https://yuxuan-fan.github.io/moonmark/config.html) ·
+[工具集](https://yuxuan-fan.github.io/moonmark/tools.html) ·
+[English](README.en.md)
+
+## 先看实测
+
+数字都是实测的，测试都在仓库里，可以自己跑（`moon test`）；
+比对方法与记账细节见下文「合规对照」。
+
+| 证据 | 结果 |
+| --- | --- |
+| CommonMark 0.31.2 | **655 / 655（100%）** |
+| GFM 专属示例 | **59 / 59**，按上游归一化比对（方法见下） |
+| TOML / JSON | TOML 1.0 与 1.1、JSONTestSuite 嵌入用例全部通过（逐项数字见下） |
+| YAML 1.2 | yaml-test-suite **343 个逐字嵌入用例全部通过**（边界见下） |
+| 测试与检查 | `moon test` **4716 个测试全部通过**；`moon check --deny-warn` 0 警告 |
+| 真实使用 | 外部项目 latticelog 用它做离线 K8s YAML 审计；据其作者实测，Argo CD 官方清单 59/59 文档、ingress-nginx 与 cert-manager 清单均与 PyYAML 对拍 0 差异 |
+| 性能 | native release 渲染 100 KB 文档约 1.68 ms（2026-12-27 中位值，方法见「性能」） |
+
+输入 Markdown，输出 HTML（`moonmark render --gfm` 实测）：
+
+```markdown
+# Hello *world*
+
+- [x] done
+- [ ] todo
+```
+
+```html
+<h1>Hello <em>world</em></h1>
+<ul>
+<li><input type="checkbox" checked="" disabled="" /> done</li>
+<li><input type="checkbox" disabled="" /> todo</li>
+</ul>
+```
+
+> **能力边界，先说清**
+>
+> - YAML 的交付目标是完整 1.2 兼容，但当前是 343 个嵌入用例全过，
+>   不声称 yaml-test-suite 全量通过；未嵌入用例在下文按名记账。
+> - npm 包停在 0.35.0，落后于 MoonBit 包 / CLI / GitHub Action 的
+>   0.36.3，各处数字以对应版本为准。
+> - VS Code 扩展尚未上架 Marketplace，先用 `.vsix` 本地安装。
+> - HTML → Markdown 与配置格式互转保留含义、不保证无损，
+>   损失清单见下文对应小节。
+> - 速度不是最快：[对照页](https://yuxuan-fan.github.io/moonmark/compare.html)
+>   同条件实测里慢于 pulldown-cmark 与 commonmark.js，数字如实列在那里。
 
 ## GitHub Action：CI 里查 Markdown
 
