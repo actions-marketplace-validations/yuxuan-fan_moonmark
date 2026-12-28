@@ -79,6 +79,8 @@ cp LICENSE THIRD_PARTY_NOTICES.md docs/
 if [ -f demo/benchmarks.html ]; then cp demo/benchmarks.html docs/; fi
 # 合规与安全对照页（手写静态页，数字由 scripts/compare.mjs 实测）
 cp demo/compare.html docs/
+# 用户故事页（手写静态页，数字为外部用户实测并注明来源）
+cp demo/story.html docs/
 # 文档站（指南 + API 概览）由 moonmark 自己生成，源在 docs-src/，
 # 步骤见 scripts/build_docs_pages.sh；只同步 guide.html 与
 # api.html，不覆盖演示页 index.html 与 benchmarks.html。

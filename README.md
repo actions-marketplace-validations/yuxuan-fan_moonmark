@@ -15,7 +15,10 @@ TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库�
 [API 概览](https://yuxuan-fan.github.io/moonmark/api.html) ·
 [配置转换](https://yuxuan-fan.github.io/moonmark/config.html) ·
 [工具集](https://yuxuan-fan.github.io/moonmark/tools.html) ·
+[用户故事](https://yuxuan-fan.github.io/moonmark/story.html) ·
 [English](README.en.md)
+
+安装：`moon add yuxuan-fan/moonmark`。三种直接用法：作库渲染 Markdown、命令行转换配置、浏览器里打开在线编辑器。
 
 [![moonmark 在线编辑器：左侧输入 Markdown，右侧实时预览](assets/editor-demo.gif)](https://yuxuan-fan.github.io/moonmark/)
 
@@ -219,6 +222,7 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 > （纯 MoonBit、单 Wasm-GC 二进制）。据其作者实测，Argo CD v2.13.3
 > 官方 install.yaml 59/59 文档、ingress-nginx 与 cert-manager 清单
 > 均与 PyYAML 对拍 0 差异（[issue #4](https://github.com/yuxuan-fan/moonmark/issues/4)）。
+> 完整过程见[用户故事](https://yuxuan-fan.github.io/moonmark/story.html)。
 
 ### 校验与正则
 

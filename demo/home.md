@@ -37,6 +37,12 @@
 
   GFM 对照 cmark-gfm 公开测试集 · 按上游归一化比对（属性顺序/自闭合忽略）
 
+<!-- section:story -->
+
+## 真实用户在用
+
+外部项目 [latticelog](https://github.com/wehhew/latticelog) 用 moonmark 的 YAML 解析做离线 K8s 清单审计：据其作者实测，Argo CD 官方清单 59/59 文档跑通，ingress-nginx 与 cert-manager 与 PyYAML 对拍 0 差异，体积增量约 17 KB。[读完整故事](./story.html)
+
 <!-- section:apps-intro -->
 
 ## 不只是解析器
