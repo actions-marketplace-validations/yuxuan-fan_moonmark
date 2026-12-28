@@ -58,7 +58,12 @@ Prebuilt binaries for Linux / macOS / Windows are on
 | TOML 1.0 / 1.1 | valid 208/208, 218/218; invalid 489/489, 487/487 |
 | JSONTestSuite | must-parse 95/95, must-reject 171/171 |
 | yaml-test-suite | 348 embedded cases, all passing |
-| Tests | **4736 passing** |
+| Tests | **4742 passing** |
+
+Note: the 348-case / 4742-test figures and the notes-graph,
+incremental-rendering and flow-collection YAML key-location
+features are unreleased main-branch work, not in the published
+v0.37.0 (343 cases / 4730 tests).
 
 ## Features
 
