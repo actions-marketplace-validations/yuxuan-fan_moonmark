@@ -10,7 +10,8 @@ moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，也是一
 
 ## 安装
 
-需要 MoonBit 工具链，然后在你的项目里添加依赖：
+需要 MoonBit 工具链（`moonc` 不低于 v1.0.0-rc3，
+`moon version --all` 可查），然后在你的项目里添加依赖：
 
 ```sh
 moon add yuxuan-fan/moonmark
@@ -73,16 +74,19 @@ core 的产物差不多大。实测（JS release 构建，
 `src/internal/packed.mbt`）。打包前同一组探针是
 core 876 KB、config 4,743 KB、regex 3,905 KB、
 主包四领域 5,085 KB（gzip 分别 91 / 374 / 267 /
-404 KB）——元组数组字面量在 JS 产物里每个条目都
-是一次带长混淆名的构造调用，是体积大头。代价是
-加载时多一次解码（node 实测 demo JS 包 import
+404 KB）。元组数组字面量在 JS 产物里每个条目都
+是一次带长混淆名的构造调用，是体积大头。
+
+代价是加载时多一次解码（node 实测 demo JS 包 import
 初始化约慢 15 ms 量级，debug 构建）。
+
 子包拆分的主要收益是依赖边界清楚、只用 Markdown
 时不必把配置与正则的 API 和数据表纳入自己的
 依赖图；最终产物大小仍取决于实际调用了什么。
 
 JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
-附类型声明）：
+附类型声明）。注意 npm 当前是 **0.35.0**，落后于 MoonBit 包 /
+CLI / GitHub Action 的 **0.36.3**：
 
 ```sh
 npm install moonmark

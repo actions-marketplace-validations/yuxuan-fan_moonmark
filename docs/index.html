@@ -504,7 +504,7 @@
       </div>
       <div class="install-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
         <div class="cmd-row"><code>moon install yuxuan-fan/moonmark/cmd/moonmark</code><button class="btn small copy-cmd" type="button" data-copy="moon install yuxuan-fan/moonmark/cmd/moonmark">复制</button></div>
-        <p class="ex">然后 <code>moonmark render README.md</code>，或从 <a href="https://github.com/yuxuan-fan/moonmark/releases">Releases</a> 下载三平台二进制</p>
+        <p class="ex">然后 <code>moonmark render --gfm "# Hello"</code>（参数是文本，不是文件名），或从 <a href="https://github.com/yuxuan-fan/moonmark/releases">Releases</a> 下载三平台二进制</p>
       </div>
     </div>
     <div class="badges"><ul>
@@ -590,7 +590,11 @@
 
   <section class="apps" aria-label="用户故事">
     <div class="apps-intro"><h2>真实用户在用</h2>
-<p>外部项目 <a href="https://github.com/wehhew/latticelog">latticelog</a> 用 moonmark 的 YAML 解析做离线 K8s 清单审计：据其作者实测，Argo CD 官方清单 59/59 文档跑通，ingress-nginx 与 cert-manager 与 PyYAML 对拍 0 差异，体积增量约 17 KB。<a href="./story.html">读完整故事</a></p></div>
+<p>外部项目 <a href="https://github.com/wehhew/latticelog">latticelog</a>
+用 moonmark 的 YAML 解析做离线 K8s 清单审计。</p>
+<p>据其作者实测：Argo CD 官方清单 59/59 文档跑通；
+ingress-nginx 与 cert-manager 与 PyYAML 对拍 0 差异；
+体积增量约 17 KB。<a href="./story.html">读完整故事</a></p></div>
   </section>
 
   <section class="apps" aria-label="真实应用">
@@ -625,7 +629,11 @@
   </section>
 
   <footer><p>文档：<a href="./guide.html">使用指南</a> · <a href="./api.html">API 概览</a> · <a href="./tools.html">工具集</a> · <a href="./config.html">配置转换</a> · <a href="./benchmarks.html">性能基准</a> · <a href="./compare.html">合规对照</a></p>
-<p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的引擎文件（<code>moonmark.wasm</code>，不支持时回退 <code>moonmark.js</code>），不需要联网 · <span id="engine-kind"></span>。</p>
+<p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span>
+官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）。</p>
+<p>离线可用：本页只依赖本地引擎文件
+（<code>moonmark.wasm</code>，不支持时回退 <code>moonmark.js</code>），不需要联网。
+<span id="engine-kind"></span></p>
 <p>命令行：<code>moon run cmd/main -- &quot;# Hello&quot;</code> · 文档站：<code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code> · 配置转换：<code>moon run cmd/main -- --convert=yaml 'a = 1'</code></p></footer>
 </div>
 <script type="module" src="./app.js?v=20261222ux"></script>

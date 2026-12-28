@@ -41,7 +41,12 @@
 
 ## 真实用户在用
 
-外部项目 [latticelog](https://github.com/wehhew/latticelog) 用 moonmark 的 YAML 解析做离线 K8s 清单审计：据其作者实测，Argo CD 官方清单 59/59 文档跑通，ingress-nginx 与 cert-manager 与 PyYAML 对拍 0 差异，体积增量约 17 KB。[读完整故事](./story.html)
+外部项目 [latticelog](https://github.com/wehhew/latticelog)
+用 moonmark 的 YAML 解析做离线 K8s 清单审计。
+
+据其作者实测：Argo CD 官方清单 59/59 文档跑通；
+ingress-nginx 与 cert-manager 与 PyYAML 对拍 0 差异；
+体积增量约 17 KB。[读完整故事](./story.html)
 
 <!-- section:apps-intro -->
 
@@ -152,6 +157,11 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义
 
 文档：[使用指南](./guide.html) · [API 概览](./api.html) · [工具集](./tools.html) · [配置转换](./config.html) · [性能基准](./benchmarks.html) · [合规对照](./compare.html)
 
-moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（`moon test` 实测）· 离线可用：本页只依赖本地的引擎文件（`moonmark.wasm`，不支持时回退 `moonmark.js`），不需要联网 · <span id="engine-kind"></span>。
+moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span>
+官方示例通过率 <b id="spec-rate"></b>（`moon test` 实测）。
+
+离线可用：本页只依赖本地引擎文件
+（`moonmark.wasm`，不支持时回退 `moonmark.js`），不需要联网。
+<span id="engine-kind"></span>
 
 命令行：`moon run cmd/main -- "# Hello"` · 文档站：`sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs` · 配置转换：`moon run cmd/main -- --convert=yaml 'a = 1'`

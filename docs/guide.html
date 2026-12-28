@@ -45,7 +45,8 @@
 <h1 id="使用指南">使用指南</h1>
 <p>moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，也是一个工具箱：GFM 扩展、HTML → Markdown 逆向转换、linter、目录、文档站生成器、TOML / JSON / YAML 解析都在同一个库里。本页讲怎么用；函数清单见 <a href="api.html">API 概览</a>。</p>
 <h2 id="安装">安装</h2>
-<p>需要 MoonBit 工具链，然后在你的项目里添加依赖：</p>
+<p>需要 MoonBit 工具链（<code>moonc</code> 不低于 v1.0.0-rc3，
+<code>moon version --all</code> 可查），然后在你的项目里添加依赖：</p>
 <pre><code class="language-sh">moon add yuxuan-fan/moonmark
 </code></pre>
 <p>并在你的 <code>moon.pkg</code> 里导入主包：</p>
@@ -151,15 +152,16 @@ core 的产物差不多大。实测（JS release 构建，
 <code>src/internal/packed.mbt</code>）。打包前同一组探针是
 core 876 KB、config 4,743 KB、regex 3,905 KB、
 主包四领域 5,085 KB（gzip 分别 91 / 374 / 267 /
-404 KB）——元组数组字面量在 JS 产物里每个条目都
-是一次带长混淆名的构造调用，是体积大头。代价是
-加载时多一次解码（node 实测 demo JS 包 import
-初始化约慢 15 ms 量级，debug 构建）。
-子包拆分的主要收益是依赖边界清楚、只用 Markdown
+404 KB）。元组数组字面量在 JS 产物里每个条目都
+是一次带长混淆名的构造调用，是体积大头。</p>
+<p>代价是加载时多一次解码（node 实测 demo JS 包 import
+初始化约慢 15 ms 量级，debug 构建）。</p>
+<p>子包拆分的主要收益是依赖边界清楚、只用 Markdown
 时不必把配置与正则的 API 和数据表纳入自己的
 依赖图；最终产物大小仍取决于实际调用了什么。</p>
 <p>JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
-附类型声明）：</p>
+附类型声明）。注意 npm 当前是 <strong>0.35.0</strong>，落后于 MoonBit 包 /
+CLI / GitHub Action 的 <strong>0.36.3</strong>：</p>
 <pre><code class="language-sh">npm install moonmark
 </code></pre>
 <pre><code class="language-js"><span class="tok-k">import</span> { render } from <span class="tok-s">"moonmark"</span>;

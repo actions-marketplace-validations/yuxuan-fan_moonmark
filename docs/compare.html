@@ -65,7 +65,7 @@
       <div class="pick"><b>体积最小 → marked</b><span>gzip 22 KB，代价是合规与脚注</span></div>
       <div class="pick"><b>极致速度 → pulldown-cmark</b><span>100 KB 渲染 4.3 ms，Rust wasm</span></div>
     </div>
-    <p class="note" style="margin-top:12px">速度的绝对量级：100 KB 文档（约一部中篇小说）渲染 20–26 ms，多数场景无感；只有高频批量渲染时差距才重要。</p>
+    <p class="note" style="margin-top:12px">速度的绝对量级：moonmark 渲染 100 KB 文档约 19.7 ms（core）至 25.9 ms（npm 全功能 GFM），多数场景无感；只有高频批量渲染时与最快者的差距才重要。</p>
   </section>
 
   <section class="card">
@@ -110,7 +110,7 @@
     </table></div>
     <ul class="tight">
       <li>速度上 pulldown-cmark（Rust 编译的 wasm）明显最快，commonmark.js 次之；moonmark 与 marked 同量级，慢于 markdown-it。</li>
-      <li>体积上 moonmark 不占优：全功能包带着 YAML/TOML/JSON Schema/正则的 Unicode 数据表。只引 core 子包时 gzip 69 KB，与 commonmark.js 接近。</li>
+      <li>体积上 moonmark 不占优：全功能包带着 YAML/TOML/JSON Schema/正则的 Unicode 数据表。只引 core 子包时 gzip 69 KB，仍大于 commonmark.js 的 48 KB。</li>
       <li>moonmark 的取舍是合规与功能面：655/655、GFM 五项齐、安全渲染入口，以及 Markdown 之外的配置与校验能力。</li>
     </ul>
   </section>
