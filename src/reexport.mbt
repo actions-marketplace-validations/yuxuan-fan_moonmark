@@ -22,15 +22,19 @@ pub using @core {
   type DiffEntry,
   type DiffKind,
   type DocAnalysis,
+  type IncrementalDoc,
   type Inline,
   type LinkCheck,
   type LinkRef,
+  type NoteEdge,
+  type NoteHit,
   type LintIssue,
   type Options,
   type SitePage,
   type Stats,
   type Stream,
   type TocEntry,
+  type WikiLink,
 }
 
 ///|
@@ -784,6 +788,76 @@ pub fn word_diff_html(arg0 : String, arg1 : String) -> String {
 ///|
 pub fn word_diff_text(arg0 : String, arg1 : String) -> String {
   @core.word_diff_text(arg0, arg1)
+}
+
+///|
+
+///|
+pub fn extract_wikilinks(arg0 : String) -> Array[WikiLink] {
+  @core.extract_wikilinks(arg0)
+}
+
+///|
+pub fn extract_tags(arg0 : String) -> Array[String] {
+  @core.extract_tags(arg0)
+}
+
+///|
+pub fn note_edges(arg0 : Array[(String, String)]) -> Array[NoteEdge] {
+  @core.note_edges(arg0)
+}
+
+///|
+pub fn note_backlinks(
+  arg0 : Array[(String, String)],
+  arg1 : String,
+) -> Array[String] {
+  @core.note_backlinks(arg0, arg1)
+}
+
+///|
+pub fn note_broken_links(arg0 : Array[(String, String)]) -> Array[NoteEdge] {
+  @core.note_broken_links(arg0)
+}
+
+///|
+pub fn note_orphans(arg0 : Array[(String, String)]) -> Array[String] {
+  @core.note_orphans(arg0)
+}
+
+///|
+pub fn note_tag_index(
+  arg0 : Array[(String, String)],
+) -> Array[(String, Array[String])] {
+  @core.note_tag_index(arg0)
+}
+
+///|
+pub fn search_notes(
+  arg0 : Array[(String, String)],
+  arg1 : String,
+) -> Array[NoteHit] {
+  @core.search_notes(arg0, arg1)
+}
+
+///|
+pub fn incremental_new() -> IncrementalDoc {
+  @core.incremental_new()
+}
+
+///|
+pub fn incremental_new_with_options(arg0 : Options) -> IncrementalDoc {
+  @core.incremental_new_with_options(arg0)
+}
+
+///|
+pub fn incremental_render(arg0 : IncrementalDoc, arg1 : String) -> String {
+  @core.incremental_render(arg0, arg1)
+}
+
+///|
+pub fn incremental_stats(arg0 : IncrementalDoc) -> (Int32, Int32, Bool) {
+  @core.incremental_stats(arg0)
 }
 
 ///|

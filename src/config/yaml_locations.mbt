@@ -287,6 +287,14 @@ fn scan_yaml_key_locations(input : String) -> Array[YamlKeyLocation] {
           if yaml_loc_opens_block_scalar(content, after) {
             block_scalar_indent = indent
           }
+          yaml_loc_flow_keys(
+            content,
+            after,
+            yaml_loc_join(item_path, key),
+            document,
+            line_no,
+            out,
+          )
         }
         None =>
           if yaml_loc_opens_block_scalar(content, pos + 1) {
@@ -333,6 +341,7 @@ fn scan_yaml_key_locations(input : String) -> Array[YamlKeyLocation] {
         if yaml_loc_opens_block_scalar(content, after) {
           block_scalar_indent = indent
         }
+        yaml_loc_flow_keys(content, after, path, document, line_no, out)
       }
       None => ()
     }
@@ -380,4 +389,150 @@ fn yaml_loc_opens_block_scalar(content : Array[Char], from : Int32) -> Bool {
     i += 1
   }
   i >= content.length()
+}
+
+///|
+/// Locate keys inside a single-line flow value starting at
+/// or after `from` (`{a: 1, b: {c: 2}}`, `[{d: 3}]`),
+/// under path `prefix`. Plain scalars are skipped; quoted
+/// strings never produce keys.
+fn yaml_loc_flow_keys(
+  content : Array[Char],
+  from : Int32,
+  prefix : String,
+  document : Int32,
+  line_no : Int32,
+  out : Array[YamlKeyLocation],
+) -> Unit {
+  let mut i = from
+  while i < content.length() && content[i] == ' ' {
+    i += 1
+  }
+  if i < content.length() && (content[i] == '{' || content[i] == '[') {
+    ignore(yaml_loc_flow_value(content, i, prefix, document, line_no, out))
+  }
+}
+
+///|
+/// Parse one flow value at `i`; returns the index just
+/// past it. Maps report their keys, sequences index items.
+fn yaml_loc_flow_value(
+  content : Array[Char],
+  start : Int32,
+  prefix : String,
+  document : Int32,
+  line_no : Int32,
+  out : Array[YamlKeyLocation],
+) -> Int32 {
+  let mut i = start
+  while i < content.length() && content[i] == ' ' {
+    i += 1
+  }
+  if i >= content.length() {
+    return i
+  }
+  if content[i] == '{' {
+    i += 1
+    while i < content.length() {
+      while i < content.length() && (content[i] == ' ' || content[i] == ',') {
+        i += 1
+      }
+      if i >= content.length() || content[i] == '}' {
+        return i + 1
+      }
+      // Key: quoted or plain up to ':'.
+      let key_start = i
+      let mut key = ""
+      if content[i] == '"' || content[i] == '\'' {
+        let quote = content[i]
+        i += 1
+        let ks = i
+        while i < content.length() && content[i] != quote {
+          if quote == '"' && content[i] == '\\' {
+            i += 1
+          }
+          i += 1
+        }
+        key = @internal.chars_to_string(@internal.sub_chars(content, ks, i))
+        if i < content.length() {
+          i += 1
+        }
+      } else {
+        while i < content.length() &&
+              content[i] != ':' &&
+              content[i] != ',' &&
+              content[i] != '}' {
+          i += 1
+        }
+        key = yaml_loc_trim(
+          @internal.chars_to_string(@internal.sub_chars(content, key_start, i)),
+        )
+      }
+      while i < content.length() && content[i] == ' ' {
+        i += 1
+      }
+      if i < content.length() && content[i] == ':' && key != "" {
+        let path = yaml_loc_join(prefix, key)
+        out.push(YamlKeyLocation::{
+          document,
+          path,
+          key,
+          line: line_no,
+          column: key_start + 1,
+        })
+        i = yaml_loc_flow_value(content, i + 1, path, document, line_no, out)
+      } else {
+        // Set-style entry without a value; skip it.
+        i = yaml_loc_flow_skip(content, i)
+      }
+    }
+    return i
+  }
+  if content[i] == '[' {
+    i += 1
+    let mut index = 0
+    while i < content.length() {
+      while i < content.length() && (content[i] == ' ' || content[i] == ',') {
+        i += 1
+      }
+      if i >= content.length() || content[i] == ']' {
+        return i + 1
+      }
+      let item_prefix = prefix + "[" + index.to_string() + "]"
+      index += 1
+      i = yaml_loc_flow_value(content, i, item_prefix, document, line_no, out)
+    }
+    return i
+  }
+  yaml_loc_flow_skip(content, i)
+}
+
+///|
+/// Skip one plain/quoted flow scalar.
+fn yaml_loc_flow_skip(content : Array[Char], start : Int32) -> Int32 {
+  let mut i = start
+  while i < content.length() && content[i] == ' ' {
+    i += 1
+  }
+  if i < content.length() && (content[i] == '"' || content[i] == '\'') {
+    let quote = content[i]
+    i += 1
+    while i < content.length() && content[i] != quote {
+      if quote == '"' && content[i] == '\\' {
+        i += 1
+      }
+      i += 1
+    }
+    if i < content.length() {
+      i += 1
+    }
+    return i
+  }
+  while i < content.length() &&
+        content[i] != ',' &&
+        content[i] != '}' &&
+        content[i] != ']' {
+    i += 1
+  }
+  i
 }

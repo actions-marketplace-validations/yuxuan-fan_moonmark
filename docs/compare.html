@@ -115,6 +115,22 @@
     </ul>
   </section>
 
+
+  <section class="card">
+    <h2>与 mizchi/markdown.mbt 的差异</h2>
+    <p class="note">同为 MoonBit Markdown 解析器，定位不同。2026-12-28 用同一套 655 例、同一逐字节口径实测其 npm 包 <code>@mizchi/markdown</code> 0.8.4（关闭裸链接与 tagfilter 以对齐 CommonMark 输出）：<b>653 / 655</b>（其 README 自述通过 652 例，口径不同）；moonmark 为 <b>655 / 655</b>。</p>
+    <div class="table-scroll"><table>
+      <tr><th>能力</th><th>moonmark</th><th>markdown.mbt</th></tr>
+      <tr class="me"><td>CommonMark 655 例（逐字节）</td><td>655</td><td>653（实测）</td></tr>
+      <tr><td>增量解析</td><td>按块缓存增量渲染，交互块自动回退</td><td class="yes">CST 增量解析（其核心卖点，更细粒度）</td></tr>
+      <tr class="me"><td>配置格式</td><td>YAML/TOML/JSON 解析互转、键源位置（含流式集合）、JSON Schema</td><td class="no">—</td></tr>
+      <tr class="me"><td>笔记图谱</td><td>反链 / 断链 / 孤儿 / 标签索引 / 排序搜索</td><td class="no">—（有 wikilink 渲染）</td></tr>
+      <tr class="me"><td>工具链</td><td>CLI、GitHub Action、MCP、文档站、配置转换</td><td>CLI、编辑器包、Playground</td></tr>
+      <tr><td>真实用户</td><td>K8s YAML 离线审计（latticelog）</td><td>—（公开信息）</td></tr>
+    </table></div>
+    <p class="note" style="margin-top:12px">选型：实时编辑器要细粒度增量，选 markdown.mbt；文档 + 配置一体、合规全量、工具链齐全，选 moonmark。</p>
+  </section>
+
   <footer>
     方法与复现：仓库 <a href="https://github.com/yuxuan-fan/moonmark/blob/main/scripts/compare.mjs"><code>scripts/compare.mjs</code></a>（文件头有安装与运行说明），2026-12-28 实测；pulldown-cmark 为第三方 npm wasm 包 0.1.8，其接口不暴露解析选项，GFM 探针结果受此限制。发现数字对不上欢迎在
     <a href="https://github.com/yuxuan-fan/moonmark/issues">仓库开 issue</a>。

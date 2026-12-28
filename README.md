@@ -3,7 +3,7 @@
 [![CI](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml/badge.svg)](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml)
 [![mooncakes](https://img.shields.io/badge/mooncakes-v0.37.0-blue)](https://mooncakes.io/docs/yuxuan-fan/moonmark)
 [![CommonMark](https://img.shields.io/badge/CommonMark-655%2F655-brightgreen)](#先看实测)
-[![tests](https://img.shields.io/badge/tests-4736%20passing-brightgreen)](#先看实测)
+[![tests](https://img.shields.io/badge/tests-4742%20passing-brightgreen)](#先看实测)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，外加
@@ -36,7 +36,7 @@ TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库�
 | GFM 专属示例 | **59 / 59**，按上游归一化比对（方法见下） |
 | TOML / JSON | TOML 1.0 与 1.1、JSONTestSuite 嵌入用例全部通过（逐项数字见下） |
 | YAML 1.2 | yaml-test-suite **348 个逐字嵌入用例全部通过**（边界见下） |
-| 测试与检查 | `moon test` **4736 个测试全部通过**；`moon check --deny-warn` 0 警告 |
+| 测试与检查 | `moon test` **4742 个测试全部通过**；`moon check --deny-warn` 0 警告 |
 | 真实使用 | 外部项目 latticelog 用它做离线 K8s YAML 审计；据其作者实测，Argo CD 官方清单 59/59 文档、ingress-nginx 与 cert-manager 清单均与 PyYAML 对拍 0 差异 |
 | 性能 | native release 渲染 100 KB 文档约 1.63 ms（2026-12-28 中位值，方法见「性能」） |
 
@@ -170,7 +170,7 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171** |
 | YAML 1.2（yaml-test-suite） | 348 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展 |
-| `moon test` | **4736 个测试全部通过** |
+| `moon test` | **4742 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 比对方式与记账，如实说明：
@@ -209,6 +209,13 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 - Wiki 渲染（opt-in）：`render_wiki` 给标题加 GitHub 风格 `id`
   （与目录锚点一致），并把 `[[页面]]` / `[[页面|标签]]` /
   `[[页面#章节]]` 渲染为链接；默认渲染输出不变
+- 笔记图谱：`extract_wikilinks` / `extract_tags`（跳过代码块与
+  代码段）、`note_backlinks`（反链）、`note_broken_links`、
+  `note_orphans`、`note_tag_index`、`search_notes`（标题>标签>正文
+  排序搜索）；笔记应用示例 `moon run examples/notes`
+- 增量渲染：`incremental_new` / `incremental_render` 按块缓存，
+  编辑后只重渲染变化的块（`incremental_stats` 报复用数）；
+  脚注/链接引用/松散列表跨块交互时自动回退整篇渲染并如实报告
 
 ### 配置格式
 
@@ -220,9 +227,9 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
   核心标签及 `!!binary`/`!!timestamp`/`!!set`/`!!omap`/`!!pairs`、
   本地与自定义标签
 - YAML / TOML / JSON 任意互转（见配置转换工具）
-- YAML 键源位置：`yaml_key_locations` 给出每个块式映射键的
-  路径与行/列（如 `spec.containers[0].image`），供审计/lint 工具定位；
-  流式集合 `{a: 1}` 内的键不报告
+- YAML 键源位置：`yaml_key_locations` 给出映射键的路径与行/列
+  （如 `spec.containers[0].image`），含单行流式集合
+  `{a: 1}` / `[{b: 2}]` 内的键，供审计/lint 工具定位
 - 离线 K8s 清单审计示例：`moon run examples/k8s-yaml-audit`
   （只依赖 `src/config`，解析与审计规则分工写清）
 
@@ -397,7 +404,7 @@ CLI 逻辑在库模块 `src/cli.mbt`，两个入口共用。
 
 ```sh
 moon check --deny-warn   # 类型检查，0 错误 0 警告
-moon test                # 全部测试（4736 个）
+moon test                # 全部测试（4742 个）
 moon run cmd/moonmark -- render --gfm "# Hello *world*"   # 最小示例
 sh demo/build.sh && cd demo && python3 -m http.server 8000   # 本地演示
 ```

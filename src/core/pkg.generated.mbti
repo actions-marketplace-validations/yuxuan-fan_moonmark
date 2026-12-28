@@ -60,6 +60,10 @@ pub fn extract_footnotes(String) -> (String, Map[String, String])
 
 pub fn extract_front_matter(String) -> (Map[String, String], String)
 
+pub fn extract_tags(String) -> Array[String]
+
+pub fn extract_wikilinks(String) -> Array[WikiLink]
+
 pub fn filter_disallowed_html(Array[Char]) -> String
 
 pub fn find_ignore_case(Array[Char], String, Int32) -> Int32?
@@ -88,6 +92,14 @@ pub fn html_to_markdown(String) -> String
 
 pub fn http_links_report(String) -> String
 
+pub fn incremental_new() -> IncrementalDoc
+
+pub fn incremental_new_with_options(Options) -> IncrementalDoc
+
+pub fn incremental_render(IncrementalDoc, String) -> String
+
+pub fn incremental_stats(IncrementalDoc) -> (Int32, Int32, Bool)
+
 pub fn is_block_tag_name(Array[Char]) -> Bool
 
 pub fn is_math_block_start(Array[Char], Int32) -> Bool
@@ -109,6 +121,16 @@ pub fn lint_with_options(String, Options) -> Array[LintIssue]
 pub fn lookup_entity(String) -> String?
 
 pub fn math_options() -> Options
+
+pub fn note_backlinks(Array[(String, String)], String) -> Array[String]
+
+pub fn note_broken_links(Array[(String, String)]) -> Array[NoteEdge]
+
+pub fn note_edges(Array[(String, String)]) -> Array[NoteEdge]
+
+pub fn note_orphans(Array[(String, String)]) -> Array[String]
+
+pub fn note_tag_index(Array[(String, String)]) -> Array[(String, Array[String])]
 
 pub fn parse(String) -> (Array[Block], Map[String, LinkRef])
 
@@ -195,6 +217,8 @@ pub fn render_with_options_and_stats(String, Options) -> (String, Stats)
 pub fn render_with_stats(String) -> (String, Stats)
 
 pub fn search_index(String) -> Array[TocEntry]
+
+pub fn search_notes(Array[(String, String)], String) -> Array[NoteHit]
 
 pub fn skip_spaces(Array[Char], Int32) -> Int32
 
@@ -302,6 +326,14 @@ pub(all) struct DocAnalysis {
   issues : Array[String]
 }
 
+pub(all) struct IncrementalDoc {
+  opts : Options
+  cache : Map[String, String]
+  mut hits : Int32
+  mut misses : Int32
+  mut fallback : Bool
+}
+
 pub enum Inline {
   Text(Array[Char])
   Code(Array[Char])
@@ -335,6 +367,17 @@ pub(all) struct LintIssue {
   line : Int32
   rule : String
   message : String
+}
+
+pub(all) struct NoteEdge {
+  from_title : String
+  to_title : String
+}
+
+pub(all) struct NoteHit {
+  title : String
+  score : Int32
+  snippet : String
 }
 
 pub(all) struct Options {
@@ -377,6 +420,13 @@ pub(all) struct TocEntry {
   level : Int32
   text : String
   anchor : String
+}
+
+pub(all) struct WikiLink {
+  page : String
+  section : String
+  label : String
+  line : Int32
 }
 
 // Type aliases

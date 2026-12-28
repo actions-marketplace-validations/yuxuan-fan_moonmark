@@ -113,6 +113,10 @@ pub fn extract_footnotes(String) -> (String, Map[String, String])
 
 pub fn extract_front_matter(String) -> (Map[String, String], String)
 
+pub fn extract_tags(String) -> Array[String]
+
+pub fn extract_wikilinks(String) -> Array[@core.WikiLink]
+
 pub fn filter_disallowed_html(Array[Char]) -> String
 
 pub fn find_ignore_case(Array[Char], String, Int32) -> Int32?
@@ -142,6 +146,14 @@ pub fn html_tag_name(Array[Char], Int32) -> Array[Char]?
 pub fn html_to_markdown(String) -> String
 
 pub fn http_links_report(String) -> String
+
+pub fn incremental_new() -> @core.IncrementalDoc
+
+pub fn incremental_new_with_options(@core.Options) -> @core.IncrementalDoc
+
+pub fn incremental_render(@core.IncrementalDoc, String) -> String
+
+pub fn incremental_stats(@core.IncrementalDoc) -> (Int32, Int32, Bool)
 
 pub fn int_to_char(Int32) -> Char
 
@@ -210,6 +222,16 @@ pub fn lookup_entity(String) -> String?
 pub fn math_options() -> @core.Options
 
 pub fn normalize_label(Array[Char]) -> Array[Char]
+
+pub fn note_backlinks(Array[(String, String)], String) -> Array[String]
+
+pub fn note_broken_links(Array[(String, String)]) -> Array[@core.NoteEdge]
+
+pub fn note_edges(Array[(String, String)]) -> Array[@core.NoteEdge]
+
+pub fn note_orphans(Array[(String, String)]) -> Array[String]
+
+pub fn note_tag_index(Array[(String, String)]) -> Array[(String, Array[String])]
 
 pub fn parse(String) -> (Array[@core.Block], Map[String, @core.LinkRef])
 
@@ -314,6 +336,8 @@ pub fn render_with_options_and_stats(String, @core.Options) -> (String, @core.St
 pub fn render_with_stats(String) -> (String, @core.Stats)
 
 pub fn search_index(String) -> Array[@core.TocEntry]
+
+pub fn search_notes(Array[(String, String)], String) -> Array[@core.NoteHit]
 
 pub fn site_validation_report_json(@site.SiteValidationReport) -> String
 
@@ -450,6 +474,8 @@ pub using @site {type DocPage}
 
 pub using @site {type DocSiteConfig}
 
+pub using @core {type IncrementalDoc}
+
 pub using @core {type Inline}
 
 pub using @config {type JsonCase}
@@ -461,6 +487,10 @@ pub using @core {type LinkCheck}
 pub using @core {type LinkRef}
 
 pub using @core {type LintIssue}
+
+pub using @core {type NoteEdge}
+
+pub using @core {type NoteHit}
 
 pub using @core {type Options}
 
@@ -491,6 +521,8 @@ pub using @config {type TomlCase}
 pub using @config {type TomlValue}
 
 pub using @config {type TomlVersion}
+
+pub using @core {type WikiLink}
 
 pub using @config {type YamlKeyLocation}
 

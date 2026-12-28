@@ -1,0 +1,5 @@
+import {
+  "yuxuan-fan/moonmark/src" @lib,
+}
+
+pkgtype(kind: "executable")
