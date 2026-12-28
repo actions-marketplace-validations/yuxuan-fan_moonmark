@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonmark 笔记 · wikilink 反链与搜索</title>
+<meta name="description" content="moonmark 笔记应用：Markdown 笔记、[[wikilink]] 双链、反链、标签与全文搜索，全部由 MoonBit 在浏览器本地计算，笔记只存在你的浏览器里。">
+<style>
+  :root { --bg:#f7f7fa; --surface:#fff; --muted:#5f6472; --text:#16161d;
+    --border:#e3e3ec; --accent:#5b4bd6; --soft:#efedfd; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d0d13; --surface:#16161f; --muted:#9a97ad; --text:#eceaf4;
+      --border:#262635; --accent:#a79bfa; --soft:#26224a; --bad:#f97066; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:1180px; margin:0 auto; padding:20px 20px 56px; }
+  header { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:1.6rem; margin:0; letter-spacing:-.02em; }
+  header p { color:var(--muted); margin:0; font-size:.92rem; }
+  header nav { margin-left:auto; font-size:.9rem; }
+  .layout { display:grid; grid-template-columns:250px 1fr 1fr; gap:16px; margin-top:18px; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+  .card { background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; }
+  .card h2 { font-size:.85rem; margin:0 0 10px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.06em; }
+  input[type="search"], input[type="text"] { width:100%; font:inherit; padding:8px 10px;
+    border:1px solid var(--border); border-radius:9px; background:var(--bg); color:var(--text); }
+  ul.notes { list-style:none; margin:10px 0; padding:0; }
+  ul.notes li button { width:100%; text-align:left; font:inherit; cursor:pointer;
+    padding:8px 10px; border:0; border-radius:9px; background:none; color:var(--text); }
+  ul.notes li button:hover, ul.notes li button[aria-current="true"] { background:var(--soft); }
+  .btn { font:inherit; font-size:.88rem; font-weight:600; cursor:pointer;
+    padding:7px 14px; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  textarea { width:100%; min-height:420px; font:14px/1.65 ui-monospace,Menlo,Consolas,monospace;
+    padding:12px; border:1px solid var(--border); border-radius:10px;
+    background:var(--bg); color:var(--text); resize:vertical; }
+  .preview { min-height:420px; overflow-wrap:anywhere; }
+  .preview h1 { font-size:1.5rem; } .preview code { background:var(--soft);
+    padding:1px 5px; border-radius:5px; }
+  .meta { margin-top:14px; font-size:.92rem; }
+  .meta h3 { font-size:.82rem; color:var(--muted); margin:14px 0 4px;
+    text-transform:uppercase; letter-spacing:.06em; }
+  .chip { display:inline-block; padding:1px 9px; margin:2px 4px 2px 0;
+    border-radius:999px; background:var(--soft); font-size:.85rem; }
+  .broken { color:var(--bad); }
+  .hint { color:var(--muted); font-size:.86rem; }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>moonmark 笔记</h1>
+    <p>[[wikilink]] 双链 · 反链 · 标签 · 搜索，本地计算，笔记只存在你的浏览器。</p>
+    <nav><a href="./index.html">首页</a> · <a href="./tools.html">工具集</a> · <a href="./story.html">用户故事</a></nav>
+  </header>
+
+  <div class="layout">
+    <section class="card" aria-label="笔记列表">
+      <h2>笔记</h2>
+      <input type="search" id="search" placeholder="搜索标题、标签、正文…" aria-label="搜索笔记">
+      <ul class="notes" id="note-list"></ul>
+      <div class="row">
+        <button class="btn primary" id="new-note" type="button">新建笔记</button>
+        <button class="btn" id="delete-note" type="button">删除</button>
+      </div>
+      <div class="meta" id="graph-meta"></div>
+    </section>
+
+    <section class="card" aria-label="编辑">
+      <h2>编辑</h2>
+      <input type="text" id="title" aria-label="笔记标题">
+      <p class="hint">正文支持 Markdown、<code>[[页面]]</code>、<code>[[页面|标签]]</code>、<code>#标签</code> 与 front matter。</p>
+      <textarea id="body" aria-label="笔记正文" spellcheck="false"></textarea>
+    </section>
+
+    <section class="card" aria-label="预览">
+      <h2>预览</h2>
+      <div class="preview" id="preview"></div>
+      <div class="meta" id="note-meta"></div>
+    </section>
+  </div>
+  <p class="hint" id="status">引擎加载中…</p>
+</div>
+<script type="module" src="./notes.js?v=20261228"></script>
+</body>
+</html>

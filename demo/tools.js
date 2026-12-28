@@ -32,7 +32,7 @@ import {
   moonmark_schema_validate_toml,
   moonmark_schema_validate_toml_11,
   moonmark_engine_kind,
-} from "./engine.js?v=20261221";
+} from "./engine.js?v=20261228";
 
 const $ = (id) => document.getElementById(id);
 $("perf-status").textContent =

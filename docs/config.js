@@ -11,7 +11,7 @@ import {
   moonmark_config_convert,
   moonmark_config_validate,
   moonmark_engine_kind,
-} from "./engine.js?v=20261221";
+} from "./engine.js?v=20261228";
 
 const $ = (id) => document.getElementById(id);
 const NAMES = { json: "JSON", toml: "TOML", yaml: "YAML" };

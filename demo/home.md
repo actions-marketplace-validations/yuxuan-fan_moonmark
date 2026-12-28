@@ -155,7 +155,7 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义
 
 <!-- section:footer -->
 
-文档：[使用指南](./guide.html) · [API 概览](./api.html) · [工具集](./tools.html) · [配置转换](./config.html) · [性能基准](./benchmarks.html) · [合规对照](./compare.html)
+文档：[使用指南](./guide.html) · [API 概览](./api.html) · [工具集](./tools.html) · [配置转换](./config.html) · [笔记应用](./notes.html) · [性能基准](./benchmarks.html) · [合规对照](./compare.html)
 
 moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span>
 官方示例通过率 <b id="spec-rate"></b>（`moon test` 实测）。

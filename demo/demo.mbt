@@ -877,3 +877,80 @@ pub fn config_validate_json(
     }
   }
 }
+
+///|
+/// Note-vault graph for the browser notes app. Input is a
+/// JSON array of `[title, markdown]` pairs (front matter is
+/// stripped here) plus a search query; output JSON:
+/// `{ "ok", "notes": [{ "title", "html", "tags",
+/// "backlinks" }], "broken": [{ "from", "to" }],
+/// "orphans": [...], "tag_index": [{ "tag", "titles" }],
+/// "search": [{ "title", "score", "snippet" }] }`.
+/// All graph logic is the core note-graph API; the page
+/// only owns storage and the DOM.
+#export_name("moonmark_notes")
+pub fn notes_json(vault_json : String, query : String) -> String {
+  let notes : Array[(String, String)] = []
+  match @lib.json_parse(vault_json) {
+    Ok(@lib.JsonValue::Array(items)) =>
+      for item in items {
+        match item {
+          @lib.JsonValue::Array(
+            [@lib.JsonValue::String(title), @lib.JsonValue::String(raw)],
+          ) => {
+            let (_, body) = @lib.extract_front_matter(raw)
+            notes.push((title, body))
+          }
+          _ => ()
+        }
+      }
+    _ => {
+      let out : @json.Json = {
+        "ok": false,
+        "error": "vault must be a JSON array of [title, markdown] pairs",
+      }
+      return out.stringify()
+    }
+  }
+  let str_array = fn(xs : Array[String]) -> @json.Json {
+    let arr : Array[@json.Json] = []
+    for x in xs {
+      arr.push(@json.Json::string(x))
+    }
+    @json.Json::array(arr)
+  }
+  let note_objs : Array[@json.Json] = []
+  for (title, body) in notes {
+    note_objs.push({
+      "title": title,
+      "html": @lib.render_wiki(body),
+      "tags": str_array(@lib.extract_tags(body)),
+      "backlinks": str_array(@lib.note_backlinks(notes, title)),
+    })
+  }
+  let broken : Array[@json.Json] = []
+  for edge in @lib.note_broken_links(notes) {
+    broken.push({ "from": edge.from_title, "to": edge.to_title })
+  }
+  let tag_index : Array[@json.Json] = []
+  for (tag, titles) in @lib.note_tag_index(notes) {
+    tag_index.push({ "tag": tag, "titles": str_array(titles) })
+  }
+  let search : Array[@json.Json] = []
+  for hit in @lib.search_notes(notes, query) {
+    search.push({
+      "title": hit.title,
+      "score": hit.score,
+      "snippet": hit.snippet,
+    })
+  }
+  let out : @json.Json = {
+    "ok": true,
+    "notes": note_objs,
+    "broken": broken,
+    "orphans": str_array(@lib.note_orphans(notes)),
+    "tag_index": tag_index,
+    "search": search,
+  }
+  out.stringify()
+}

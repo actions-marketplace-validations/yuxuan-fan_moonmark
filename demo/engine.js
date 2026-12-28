@@ -16,7 +16,7 @@
 // ?v= query on the page <script> tags whenever the engine files
 // change, so browsers do not serve a stale mix.
 
-const CACHE_VERSION = "20261221";
+const CACHE_VERSION = "20261228";
 
 const EXPORTS = [
   "moonmark_render",
@@ -59,6 +59,7 @@ const EXPORTS = [
   "moonmark_schema_validate_toml_11",
   "moonmark_config_convert",
   "moonmark_config_validate",
+  "moonmark_notes",
 ];
 
 // Host imports the wasm-gc build needs: the MoonBit core bench
@@ -173,3 +174,4 @@ export const moonmark_schema_validate_toml_11 =
   api.moonmark_schema_validate_toml_11;
 export const moonmark_config_convert = api.moonmark_config_convert;
 export const moonmark_config_validate = api.moonmark_config_validate;
+export const moonmark_notes = api.moonmark_notes;

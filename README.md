@@ -15,6 +15,7 @@ TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库�
 [API 概览](https://yuxuan-fan.github.io/moonmark/api.html) ·
 [配置转换](https://yuxuan-fan.github.io/moonmark/config.html) ·
 [工具集](https://yuxuan-fan.github.io/moonmark/tools.html) ·
+[笔记应用](https://yuxuan-fan.github.io/moonmark/notes.html) ·
 [用户故事](https://yuxuan-fan.github.io/moonmark/story.html) ·
 [English](README.en.md)
 
@@ -215,7 +216,7 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 - 笔记图谱：`extract_wikilinks` / `extract_tags`（跳过代码块与
   代码段）、`note_backlinks`（反链）、`note_broken_links`、
   `note_orphans`、`note_tag_index`、`search_notes`（标题>标签>正文
-  排序搜索）；笔记应用示例 `moon run examples/notes`
+  排序搜索）；笔记应用示例 `moon run examples/notes`，网页版[笔记应用](https://yuxuan-fan.github.io/moonmark/notes.html)（本地保存、反链、搜索）
 - 增量渲染：`incremental_new` / `incremental_render` 按块缓存，
   编辑后只重渲染变化的块（`incremental_stats` 报复用数）；
   脚注/链接引用/松散列表跨块交互时自动回退整篇渲染并如实报告

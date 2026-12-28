@@ -71,6 +71,8 @@ mkdir -p docs
 cp demo/index.html demo/app.js demo/tools.html demo/tools.js demo/engine.js demo/moonmark.js demo/moonmark.wasm demo/moonmark.wasm.license docs/
 # 配置转换页（真实应用三）：独立页面，与演示页共用同一引擎（engine.js）。
 cp demo/config.html demo/config.js docs/
+# 笔记应用页：wikilink/反链/标签/搜索，共用同一引擎。
+cp demo/notes.html demo/notes.js docs/
 # 许可全文随 Pages 一起发布：bundle 内嵌 MoonBit 标准库
 # （Apache-2.0 §4(a) 要求随附许可副本）与 WHATWG/Unicode 数据表。
 cp LICENSE THIRD_PARTY_NOTICES.md docs/
