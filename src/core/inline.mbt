@@ -260,8 +260,30 @@ fn parse_inline_internal(
         }
       }
     } else {
-      p.buf.push(c)
-      i += 1
+      // Plain-text run: copy up to the next special character in
+      // one batch instead of re-running the branch chain per char.
+      let mut j = i + 1
+      while j < len {
+        let d = text[j]
+        if d == '\n' ||
+          d == '\\' ||
+          d == '`' ||
+          d == '*' ||
+          d == '_' ||
+          d == '[' ||
+          d == '!' ||
+          d == ']' ||
+          d == '<' ||
+          d == '&' ||
+          (d == '^' && opts.superscript) ||
+          (d == '$' && opts.math) ||
+          (d == '~' && (opts.strikethrough || opts.subscript)) {
+          break
+        }
+        j += 1
+      }
+      @internal.push_sub_chars(p.buf, text, i, j)
+      i = j
     }
   }
   p.flush_buf()

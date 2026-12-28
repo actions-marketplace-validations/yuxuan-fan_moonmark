@@ -3,7 +3,7 @@
 [![CI](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml/badge.svg)](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml)
 [![mooncakes](https://img.shields.io/badge/mooncakes-v0.37.0-blue)](https://mooncakes.io/docs/yuxuan-fan/moonmark)
 [![CommonMark](https://img.shields.io/badge/CommonMark-655%2F655-brightgreen)](#先看实测)
-[![tests](https://img.shields.io/badge/tests-4730%20passing-brightgreen)](#先看实测)
+[![tests](https://img.shields.io/badge/tests-4736%20passing-brightgreen)](#先看实测)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，外加
@@ -35,8 +35,8 @@ TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库�
 | CommonMark 0.31.2 | **655 / 655（100%）** |
 | GFM 专属示例 | **59 / 59**，按上游归一化比对（方法见下） |
 | TOML / JSON | TOML 1.0 与 1.1、JSONTestSuite 嵌入用例全部通过（逐项数字见下） |
-| YAML 1.2 | yaml-test-suite **343 个逐字嵌入用例全部通过**（边界见下） |
-| 测试与检查 | `moon test` **4730 个测试全部通过**；`moon check --deny-warn` 0 警告 |
+| YAML 1.2 | yaml-test-suite **348 个逐字嵌入用例全部通过**（边界见下） |
+| 测试与检查 | `moon test` **4736 个测试全部通过**；`moon check --deny-warn` 0 警告 |
 | 真实使用 | 外部项目 latticelog 用它做离线 K8s YAML 审计；据其作者实测，Argo CD 官方清单 59/59 文档、ingress-nginx 与 cert-manager 清单均与 PyYAML 对拍 0 差异 |
 | 性能 | native release 渲染 100 KB 文档约 1.63 ms（2026-12-28 中位值，方法见「性能」） |
 
@@ -59,7 +59,7 @@ TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库�
 
 > **能力边界，先说清**
 >
-> - YAML 的交付目标是完整 1.2 兼容，但当前是 343 个嵌入用例全过，
+> - YAML 的交付目标是完整 1.2 兼容，但当前是 348 个嵌入用例全过，
 >   不声称 yaml-test-suite 全量通过；未嵌入用例在下文按名记账。
 > - npm 包停在 0.35.0，落后于 MoonBit 包 / CLI / GitHub Action 的
 >   0.37.0，各处数字以对应版本为准。
@@ -169,8 +169,8 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 | TOML v1.0（toml-test 1.0.0） | 有效 **208 / 208**、无效 **489 / 489**；序列化往返 208/208 |
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171** |
-| YAML 1.2（yaml-test-suite） | 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展 |
-| `moon test` | **4730 个测试全部通过** |
+| YAML 1.2（yaml-test-suite） | 348 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展 |
+| `moon test` | **4736 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 比对方式与记账，如实说明：
@@ -187,12 +187,10 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
   其余 29 个无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、
   原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录。
 - **YAML**：交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite
-  全量用例为验收目标。当前 343 个逐字嵌入用例全部通过；
+  全量用例为验收目标。当前 348 个逐字嵌入用例全部通过；
   BEC7（套件对 `%YAML 1.3` 的期望自相矛盾）与
-  ZYU8（套件自标 `skip: true`）不嵌入，另有少数用例
-  （如 M5C3 / Z67P 本地标签、M5DY 复杂键）行为已覆盖
-  但未逐字嵌入，逐个按名记账在各轮次测试文件里，
-  不冒充逐字覆盖。
+  ZYU8（套件自标 `skip: true`）不嵌入；其余未嵌入用例
+  逐个按名记账在各轮次测试文件里，不冒充逐字覆盖。
 
 ## 功能
 
@@ -399,7 +397,7 @@ CLI 逻辑在库模块 `src/cli.mbt`，两个入口共用。
 
 ```sh
 moon check --deny-warn   # 类型检查，0 错误 0 警告
-moon test                # 全部测试（4730 个）
+moon test                # 全部测试（4736 个）
 moon run cmd/moonmark -- render --gfm "# Hello *world*"   # 最小示例
 sh demo/build.sh && cd demo && python3 -m http.server 8000   # 本地演示
 ```
@@ -511,7 +509,7 @@ MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料
   Copyright (c) 2018 TOML authors，MIT License
 - **JSONTestSuite**（`src/config/json_spec_data.mbt`）：Copyright (c) 2016
   Nicolas Seriot，MIT License
-- **yaml-test-suite**（逐轮测试文件 `src/yaml_suite_*_test.mbt`，共 343 例，
+- **yaml-test-suite**（逐轮测试文件 `src/yaml_suite_*_test.mbt`，共 348 例，
   文件清单见 THIRD_PARTY_NOTICES.md）：Copyright (c) 2016-2020
   Ingy döt Net，MIT License
 - **WHATWG HTML 命名字符引用**（`src/core/entities.mbt`，2,125 个分号结尾

@@ -6,7 +6,7 @@ YAML 1.2 解析与互转、JSON Schema 校验和 ECMA-262 正则引擎。
 本版：opt-in Wiki 渲染（`[[页面]]` 等四种形式）与 GitHub 风格标题
 `id`，默认输出不变；`yaml_key_locations` 给出块式 YAML 映射键的路径
 与行/列，方便审计工具定位；新增只依赖 `src/config` 的 K8s YAML
-审计示例。测试 4730 个全部通过。
+审计示例。测试 4736 个全部通过。
 GitHub Action：`uses: yuxuan-fan/moonmark@v0.37.0`。
 VS Code 扩展附 `moonmark-0.37.0.vsix`、WebAssembly 组件附
 `moonmark.component.wasm`。二进制、库版本与 mooncakes 发布版均为 0.37.0
@@ -35,7 +35,7 @@ VS Code 扩展附 `moonmark-0.37.0.vsix`、WebAssembly 组件附
 
 - CommonMark 0.31.2：655 / 655
 - GFM 专属示例：59 / 59（按 cmark-gfm 上游归一化比对）
-- YAML 1.2：yaml-test-suite 343 个逐字嵌入用例全部通过
+- YAML 1.2：yaml-test-suite 348 个逐字嵌入用例全部通过
 - `moon test`：4716 个测试全部通过
 
 ### 链接

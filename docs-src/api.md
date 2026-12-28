@@ -103,4 +103,4 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 | TOML v1.0 | 有效 208/208、无效 489/489 |
 | TOML v1.1 | 有效 218/218、无效 487/487 |
 | JSONTestSuite | 必须解析 95/95、必须拒绝 171/171（318 个去重用例全有交代） |
-| yaml-test-suite | 343 个逐字嵌入用例全部通过；BEC7（套件对 `%YAML 1.3` 的期望自相矛盾）与 ZYU8（套件自标 `skip: true`）不嵌入，另有少数行为已覆盖但未逐字嵌入的用例，逐个按名记账在测试文件里 |
+| yaml-test-suite | 348 个逐字嵌入用例全部通过；BEC7（套件对 `%YAML 1.3` 的期望自相矛盾）与 ZYU8（套件自标 `skip: true`）不嵌入，另有少数行为已覆盖但未逐字嵌入的用例，逐个按名记账在测试文件里 |

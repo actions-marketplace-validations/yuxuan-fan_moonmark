@@ -25,9 +25,9 @@
 
   CommonMark 0.31.2 官方示例 · 100% 通过
 
-- **4730**
+- **4736**
 
-  moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
+  moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 348 例）
 
 - **1.63 ms**
 

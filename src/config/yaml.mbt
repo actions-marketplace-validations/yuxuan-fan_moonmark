@@ -2,7 +2,7 @@
 /// YAML 1.2 parser — the fourth module of moonmark, next to the
 /// CommonMark parser, the TOML parser and the JSON parser. The
 /// delivery goal is full YAML 1.2 standard compatibility,
-/// verified against the yaml-test-suite (343 cases embedded
+/// verified against the yaml-test-suite (348 cases embedded
 /// verbatim, all passing; only BEC7 and ZYU8 remain
 /// unembedded, for reasons recorded in the test files). Implemented: block and flow
 /// collections, block scalars, anchors and aliases, explicit
