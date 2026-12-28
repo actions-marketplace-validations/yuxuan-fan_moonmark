@@ -43,6 +43,7 @@ pub using @config {
   type TomlCase,
   type TomlValue,
   type TomlVersion,
+  type YamlKeyLocation,
 }
 
 ///|
@@ -595,6 +596,21 @@ pub fn render_toc_markdown(arg0 : Array[TocEntry]) -> String {
 }
 
 ///|
+pub fn render_wiki(arg0 : String) -> String {
+  @core.render_wiki(arg0)
+}
+
+///|
+pub fn render_wiki_with_options(arg0 : String, arg1 : Options) -> String {
+  @core.render_wiki_with_options(arg0, arg1)
+}
+
+///|
+pub fn render_with_heading_ids(arg0 : String, arg1 : Options) -> String {
+  @core.render_with_heading_ids(arg0, arg1)
+}
+
+///|
 pub fn render_with_options(arg0 : String, arg1 : Options) -> String {
   @core.render_with_options(arg0, arg1)
 }
@@ -1030,6 +1046,13 @@ pub fn toml_value_to_json(arg0 : TomlValue) -> Result[JsonValue, String] {
 ///|
 pub fn utf8_bytes_to_string(arg0 : Array[Int32]) -> Result[String, String] {
   @config.utf8_bytes_to_string(arg0)
+}
+
+///|
+pub fn yaml_key_locations(
+  arg0 : String,
+) -> Result[Array[YamlKeyLocation], String] {
+  @config.yaml_key_locations(arg0)
 }
 
 ///|

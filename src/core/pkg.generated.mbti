@@ -182,6 +182,12 @@ pub fn render_toc(Array[TocEntry]) -> String
 
 pub fn render_toc_markdown(Array[TocEntry]) -> String
 
+pub fn render_wiki(String) -> String
+
+pub fn render_wiki_with_options(String, Options) -> String
+
+pub fn render_with_heading_ids(String, Options) -> String
+
 pub fn render_with_options(String, Options) -> String
 
 pub fn render_with_options_and_stats(String, Options) -> (String, Stats)

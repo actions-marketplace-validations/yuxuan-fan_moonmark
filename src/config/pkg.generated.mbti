@@ -88,6 +88,8 @@ pub fn toml_value_to_json(TomlValue) -> Result[JsonValue, String]
 
 pub fn utf8_bytes_to_string(Array[Int32]) -> Result[String, String]
 
+pub fn yaml_key_locations(String) -> Result[Array[YamlKeyLocation], String]
+
 pub fn yaml_parse(String) -> Result[JsonValue, String]
 
 pub fn yaml_parse_all(String) -> Result[Array[JsonValue], String]
@@ -160,6 +162,14 @@ pub(all) enum TomlValue {
 pub(all) enum TomlVersion {
   V10
   V11
+}
+
+pub(all) struct YamlKeyLocation {
+  document : Int32
+  path : String
+  key : String
+  line : Int32
+  column : Int32
 }
 
 // Type aliases

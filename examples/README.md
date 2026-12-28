@@ -13,6 +13,7 @@ Runnable MoonBit examples built on the moonmark library
 | `docs-site/` | Doc-site generation with validation |
 | `docs-workflow/` | End-to-end docs workflow with a report |
 | `slides/` | Markdown slide decks |
+| `k8s-yaml-audit/` | Offline Kubernetes manifest audit with `src/config` YAML parsing |
 | `subpackages/` | Importing `src/core`, `src/config`, `src/regex`, `src/site` individually |
 | `docs-template/` | Copyable doc-site starter: pages + `site.toml` + check/generate/deploy workflow |
 | `docs-repo/` | Sample Markdown sources + `site.toml` for the doc-site generator (`sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs`) |

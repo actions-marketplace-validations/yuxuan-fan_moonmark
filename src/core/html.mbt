@@ -64,6 +64,21 @@ pub fn render_document_stats_with_options(
   opts : Options,
   footnote_defs : Map[String, String],
 ) -> (String, Stats) {
+  render_document_flags(blocks, refs, opts, footnote_defs, false, false)
+}
+
+///|
+/// Document renderer with the wiki switches (heading ids /
+/// wikilinks). The public entry points pass `false` for both,
+/// so CommonMark/GFM output is byte-identical to before.
+fn render_document_flags(
+  blocks : Array[Block],
+  refs : Map[String, LinkRef],
+  opts : Options,
+  footnote_defs : Map[String, String],
+  heading_ids : Bool,
+  wikilinks : Bool,
+) -> (String, Stats) {
   let stats = Stats::{
     blocks: 0,
     headings: 0,
@@ -88,6 +103,9 @@ pub fn render_document_stats_with_options(
     footnote_ref_labels: [],
     footnote_ref_occs: [],
     strip_html: false,
+    heading_ids,
+    wikilinks,
+    used_anchors: Map([]),
   }
   render_blocks(blocks, r)
   if opts.footnotes && r.footnote_order.length() > 0 {
@@ -129,6 +147,9 @@ pub fn render_document_sanitized(
     footnote_ref_labels: [],
     footnote_ref_occs: [],
     strip_html: true,
+    heading_ids: false,
+    wikilinks: false,
+    used_anchors: Map([]),
   }
   render_blocks(blocks, r)
   sb.to_string()
@@ -164,6 +185,9 @@ pub fn render_inline_nodes(
     footnote_ref_labels: [],
     footnote_ref_occs: [],
     strip_html: false,
+    heading_ids: false,
+    wikilinks: false,
+    used_anchors: Map([]),
   }
   render_inline(nodes, r)
   sb.to_string()
@@ -187,6 +211,9 @@ priv struct Renderer {
   footnote_ref_labels : Array[String]
   footnote_ref_occs : Array[Int32]
   strip_html : Bool
+  heading_ids : Bool
+  wikilinks : Bool
+  used_anchors : Map[String, Int32]
 }
 
 ///|
@@ -342,6 +369,9 @@ fn render_footnotes_section(r : Renderer) -> Unit {
           footnote_ref_labels: r.footnote_ref_labels,
           footnote_ref_occs: r.footnote_ref_occs,
           strip_html: r.strip_html,
+          heading_ids: r.heading_ids,
+          wikilinks: r.wikilinks,
+          used_anchors: r.used_anchors,
         }
         render_blocks(body_blocks, sub)
         let body_html = body_sb.to_string()
@@ -405,25 +435,25 @@ fn render_block(b : Block, r : Renderer) -> Unit {
     Heading(level, text) => {
       r.stats.headings += 1
       let l = level.to_string()
-      r.sb.write_string("<h" + l + ">")
-      render_inline(
-        parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
-        r,
-      )
+      let nodes = parse_inline_for(r, text)
+      if r.heading_ids {
+        let anchor = unique_anchor(
+          slugify(inline_plain_text(nodes)),
+          r.used_anchors,
+        )
+        r.sb.write_string("<h" + l + " id=\"" + escape_text_str(anchor) + "\">")
+      } else {
+        r.sb.write_string("<h" + l + ">")
+      }
+      render_inline(nodes, r)
       r.sb.write_string("</h" + l + ">\n")
     }
     Paragraph(text) =>
       if r.tight {
-        render_inline(
-          parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
-          r,
-        )
+        render_inline(parse_inline_for(r, text), r)
       } else {
         r.sb.write_string("<p>")
-        render_inline(
-          parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
-          r,
-        )
+        render_inline(parse_inline_for(r, text), r)
         r.sb.write_string("</p>\n")
       }
     CodeBlock(content, info) => {
@@ -457,15 +487,7 @@ fn render_block(b : Block, r : Renderer) -> Unit {
       let mut ci = 0
       while ci < headers.length() {
         r.sb.write_string("<th" + align_attr(aligns[ci]) + ">")
-        render_inline(
-          parse_inline_with_options(
-            headers[ci],
-            r.refs,
-            r.opts,
-            r.footnote_labels,
-          ),
-          r,
-        )
+        render_inline(parse_inline_for(r, headers[ci]), r)
         r.sb.write_string("</th>\n")
         ci += 1
       }
@@ -479,15 +501,7 @@ fn render_block(b : Block, r : Renderer) -> Unit {
           let mut ri = 0
           while ri < row.length() {
             r.sb.write_string("<td" + align_attr(aligns[ri]) + ">")
-            render_inline(
-              parse_inline_with_options(
-                row[ri],
-                r.refs,
-                r.opts,
-                r.footnote_labels,
-              ),
-              r,
-            )
+            render_inline(parse_inline_for(r, row[ri]), r)
             r.sb.write_string("</td>\n")
             ri += 1
           }
@@ -501,23 +515,12 @@ fn render_block(b : Block, r : Renderer) -> Unit {
       r.sb.write_string("<dl>\n")
       for term in terms {
         r.sb.write_string("<dt>")
-        render_inline(
-          parse_inline_with_options(term, r.refs, r.opts, r.footnote_labels),
-          r,
-        )
+        render_inline(parse_inline_for(r, term), r)
         r.sb.write_string("</dt>\n")
       }
       for definition in definitions {
         r.sb.write_string("<dd>")
-        render_inline(
-          parse_inline_with_options(
-            definition,
-            r.refs,
-            r.opts,
-            r.footnote_labels,
-          ),
-          r,
-        )
+        render_inline(parse_inline_for(r, definition), r)
         r.sb.write_string("</dd>\n")
       }
       r.sb.write_string("</dl>\n")
@@ -671,10 +674,7 @@ fn render_list_item(item : Array[Block], loose : Bool, r : Renderer) -> Unit {
         Paragraph(text) => {
           r.sb.write_string("<p>")
           write_task_checkbox(r, task_checked)
-          render_inline(
-            parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
-            r,
-          )
+          render_inline(parse_inline_for(r, text), r)
           r.sb.write_string("</p>\n")
         }
         _ => ()
@@ -715,10 +715,7 @@ fn render_list_item(item : Array[Block], loose : Bool, r : Renderer) -> Unit {
     let b = blocks[idx]
     match b {
       Paragraph(text) => {
-        render_inline(
-          parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
-          r,
-        )
+        render_inline(parse_inline_for(r, text), r)
         if idx < blocks.length() - 1 {
           r.sb.write_string("\n")
         }

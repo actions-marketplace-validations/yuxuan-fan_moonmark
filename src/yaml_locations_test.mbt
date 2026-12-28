@@ -1,0 +1,91 @@
+///|
+/// YAML key source locations.
+
+///|
+fn loc_paths(input : String) -> Array[String] {
+  match @moonmark.yaml_key_locations(input) {
+    Ok(locs) =>
+      locs.map(fn(l) {
+        l.path + "@" + l.line.to_string() + ":" + l.column.to_string()
+      })
+    Err(e) => ["ERR: " + e]
+  }
+}
+
+///|
+test "yaml locations: nested mapping" {
+  assert_eq(
+    loc_paths(
+      "apiVersion: v1\nkind: Service\nmetadata:\n  name: web\n  labels:\n    app: web\n",
+    ),
+    [
+      "apiVersion@1:1", "kind@2:1", "metadata@3:1", "metadata.name@4:3", "metadata.labels@5:3",
+      "metadata.labels.app@6:5",
+    ],
+  )
+}
+
+///|
+test "yaml locations: sequence of mappings" {
+  assert_eq(
+    loc_paths(
+      "spec:\n  containers:\n    - name: nginx\n      image: nginx:1.25\n    - name: sidecar\n      image: example/sidecar:1.4.2\n",
+    ),
+    [
+      "spec@1:1", "spec.containers@2:3", "spec.containers[0].name@3:7", "spec.containers[0].image@4:7",
+      "spec.containers[1].name@5:7", "spec.containers[1].image@6:7",
+    ],
+  )
+}
+
+///|
+test "yaml locations: indentless sequence and multi-document" {
+  assert_eq(
+    loc_paths(
+      "items:\n- name: a\n---\nkind: Service\nspec:\n  selector:\n    app: web\n",
+    ),
+    [
+      "items@1:1", "items[0].name@2:3", "kind@4:1", "spec@5:1", "spec.selector@6:3",
+      "spec.selector.app@7:5",
+    ],
+  )
+}
+
+///|
+test "yaml locations: block scalar content is not keys" {
+  assert_eq(
+    loc_paths(
+      "data:\n  script: |\n    echo hello: world\n    key: not-a-key\n  other: 1\n",
+    ),
+    ["data@1:1", "data.script@2:3", "data.other@5:3"],
+  )
+}
+
+///|
+test "yaml locations: quoted keys, comments, urls" {
+  assert_eq(
+    loc_paths("\"weird key\": 1 # comment\nurl: https://example.com:8080/x\n"),
+    ["weird key@1:1", "url@2:1"],
+  )
+}
+
+///|
+test "yaml locations: invalid yaml returns parser error" {
+  match @moonmark.yaml_key_locations("a: [1,\n") {
+    Err(_) => ()
+    Ok(_) => assert_true(false)
+  }
+}
+
+///|
+test "yaml locations: document index" {
+  match @moonmark.yaml_key_locations("a: 1\n---\nb: 2\n") {
+    Ok(locs) => {
+      assert_eq(locs.length(), 2)
+      assert_eq(locs[0].document, 0)
+      assert_eq(locs[1].document, 1)
+      assert_eq(locs[1].key, "b")
+    }
+    Err(_) => assert_true(false)
+  }
+}

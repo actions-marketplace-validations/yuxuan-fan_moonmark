@@ -301,6 +301,12 @@ pub fn render_toc(Array[@core.TocEntry]) -> String
 
 pub fn render_toc_markdown(Array[@core.TocEntry]) -> String
 
+pub fn render_wiki(String) -> String
+
+pub fn render_wiki_with_options(String, @core.Options) -> String
+
+pub fn render_with_heading_ids(String, @core.Options) -> String
+
 pub fn render_with_options(String, @core.Options) -> String
 
 pub fn render_with_options_and_stats(String, @core.Options) -> (String, @core.Stats)
@@ -413,6 +419,8 @@ pub fn word_diff_html(String, String) -> String
 
 pub fn word_diff_text(String, String) -> String
 
+pub fn yaml_key_locations(String) -> Result[Array[@config.YamlKeyLocation], String]
+
 pub fn yaml_parse(String) -> Result[@config.JsonValue, String]
 
 pub fn yaml_parse_all(String) -> Result[Array[@config.JsonValue], String]
@@ -483,5 +491,7 @@ pub using @config {type TomlCase}
 pub using @config {type TomlValue}
 
 pub using @config {type TomlVersion}
+
+pub using @config {type YamlKeyLocation}
 
 // Traits

@@ -38,6 +38,7 @@ priv struct InlineParser {
   delims : Array[Delim]
   mut buf : Array[Char]
   opts : Options
+  wikilinks : Bool
 }
 
 ///|
@@ -63,6 +64,20 @@ pub fn parse_inline_with_options(
   opts : Options,
   known_footnotes : Array[String],
 ) -> Array[Inline] {
+  parse_inline_internal(text, refs, opts, known_footnotes, false)
+}
+
+///|
+/// Inline parse with wikilinks (`[[Page]]`, `[[Page|label]]`)
+/// enabled; used only by the wiki renderer, so the CommonMark
+/// and GFM paths never see wikilink syntax.
+fn parse_inline_internal(
+  text : Array[Char],
+  refs : Map[String, LinkRef],
+  opts : Options,
+  known_footnotes : Array[String],
+  wikilinks : Bool,
+) -> Array[Inline] {
   // Pre-size the text buffer to the input: it accumulates most of
   // the characters, and growing it by pushes reallocates (and
   // copies) repeatedly on the JS backend.
@@ -73,6 +88,7 @@ pub fn parse_inline_with_options(
     delims: Array(capacity=8),
     buf: Array(capacity=text.length()),
     opts,
+    wikilinks,
   }
   let len = text.length()
   let mut i = 0
@@ -119,6 +135,32 @@ pub fn parse_inline_with_options(
     } else if c == '~' && (opts.strikethrough || opts.subscript) {
       i = p.handle_tilde_run(i)
     } else if c == '[' {
+      // Wikilink `[[Page]]` / `[[Page|label]]` / `[[Page#Section]]`:
+      // recognised before normal bracket handling, only when the
+      // wiki renderer asked for it. Content may not span lines or
+      // contain '['; anything else falls through to CommonMark.
+      if p.wikilinks && i + 1 < len && text[i + 1] == '[' {
+        let mut q = i + 2
+        while q + 1 < len &&
+              !(text[q] == ']' && text[q + 1] == ']') &&
+              text[q] != '\n' &&
+              text[q] != '[' {
+          q += 1
+        }
+        if q + 1 < len && text[q] == ']' && text[q + 1] == ']' && q > i + 2 {
+          let inner = @internal.chars_to_string(
+            @internal.sub_chars(text, i + 2, q),
+          )
+          match wikilink_node(inner) {
+            Some(node) => {
+              p.emit(node)
+              i = q + 2
+              continue
+            }
+            None => ()
+          }
+        }
+      }
       // Footnote reference `[^label]`: when the label is a defined
       // footnote, emit it directly here. The label may contain
       // characters (e.g. `<script>`) that the scanner would
@@ -793,7 +835,10 @@ fn InlineParser::process_emphasis(
   self : InlineParser,
   stack_bottom : Int32,
 ) -> Unit {
-  let mut openers_bottom = Map([])
+  // Lazily allocated: most inline parses match every closer
+  // (or have none), so the bounds map is never written. None
+  // is exactly an empty map here.
+  let mut openers_bottom : Map[(Char, Int32, Bool), Int32]? = None
   let mut current = stack_bottom + 1
   while current < self.delims.length() {
     let closer = self.delims[current]
@@ -803,8 +848,12 @@ fn InlineParser::process_emphasis(
     }
     let key = (closer.kind, closer.orig_length % 3, closer.can_open)
     let mut bound = stack_bottom
-    match openers_bottom.get(key) {
-      Some(b) => if b > bound { bound = b }
+    match openers_bottom {
+      Some(bounds) =>
+        match bounds.get(key) {
+          Some(b) => if b > bound { bound = b }
+          None => ()
+        }
       None => ()
     }
     let mut j = current - 1
@@ -828,7 +877,10 @@ fn InlineParser::process_emphasis(
       j -= 1
     }
     if found < 0 {
-      openers_bottom.set(key, current - 1)
+      match openers_bottom {
+        Some(bounds) => bounds.set(key, current - 1)
+        None => openers_bottom = Some(Map([(key, current - 1)]))
+      }
       if !closer.can_open {
         ignore(self.delims.remove(current))
       } else {
@@ -838,7 +890,7 @@ fn InlineParser::process_emphasis(
     }
     current = self.form_emphasis(found, current)
     // The stack changed shape, so cached bounds are stale.
-    openers_bottom = Map([])
+    openers_bottom = None
   }
   if stack_bottom >= 0 {
     while self.delims.length() > stack_bottom + 1 {
