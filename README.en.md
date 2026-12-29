@@ -2,14 +2,14 @@
 
 [中文](README.md) · **English**
 
-**Documents + config + notes + tools, in one MoonBit library.**
+**Documents + config + tools, in one MoonBit library.**
 
 Not just a Markdown parser: the same library handles documents,
-config files, a notes graph, and developer tools. Version v0.37.0.
+config files, and developer tools. Version v0.37.0.
 
-| Documents | Config | Notes | Tools |
-| --- | --- | --- | --- |
-| CommonMark **655/655**, GFM | YAML / TOML / JSON parse & convert, key locations, JSON Schema | wikilinks, backlinks, tags, search (main, unreleased) | CLI, GitHub Action, MCP, doc sites, online editor |
+| Documents | Config | Tools |
+| --- | --- | --- |
+| CommonMark **655/655**, GFM, safe rendering | YAML / TOML / JSON parse & convert, key locations, JSON Schema | CLI, GitHub Action, MCP, doc sites, online editor, config converter |
 
 - Online editor: https://yuxuan-fan.github.io/moonmark/
 - Comparison (measured): https://yuxuan-fan.github.io/moonmark/compare.html

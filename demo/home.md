@@ -8,10 +8,10 @@
 
 <!-- section:hero -->
 
-# 文档 + 配置 + 笔记 + 工具<br><span class="grad">一库全包</span>
+# 文档 + 配置 + 工具<br><span class="grad">一库全包</span>
 
 不只是 Markdown 解析器：CommonMark 655/655 全过，YAML / TOML / JSON
-解析互转，笔记反链与搜索，CLI / Action / MCP 工具链。下面就是它本身：
+解析互转与键位置，CLI / Action / MCP 工具链。下面就是它本身：
 在浏览器里实时运行，文档不上传。
 
 <!-- section:badges -->
@@ -19,7 +19,6 @@
 - v<span id="version-badge">0.37.0</span>
 - 文档：CommonMark 655/655 · GFM
 - 配置：YAML · TOML · JSON · Schema
-- 笔记：wikilink · 反链 · 搜索
 - 工具：CLI · Action · MCP · 文档站
 
 <!-- section:metrics -->
@@ -158,7 +157,7 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义
 
 <!-- section:footer -->
 
-文档：[使用指南](./guide.html) · [API 概览](./api.html) · [工具集](./tools.html) · [配置转换](./config.html) · [笔记应用](./notes.html) · [性能基准](./benchmarks.html) · [合规对照](./compare.html)
+文档：[使用指南](./guide.html) · [API 概览](./api.html) · [工具集](./tools.html) · [配置转换](./config.html) · [性能基准](./benchmarks.html) · [合规对照](./compare.html)
 
 moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span>
 官方示例通过率 <b id="spec-rate"></b>（`moon test` 实测）。

@@ -6,21 +6,20 @@
 [![tests](https://img.shields.io/badge/tests-4742%20passing-brightgreen)](#先看实测)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**文档 + 配置 + 笔记 + 工具，一库全包。**
+**文档 + 配置 + 工具，一库全包。**
 
-不只是 Markdown 解析器：同一套 MoonBit 库同时处理文档、配置文件、
-笔记图谱与开发者工具。当前版本 v0.37.0。
+不只是 Markdown 解析器：同一套 MoonBit 库同时处理文档、配置文件
+与开发者工具。当前版本 v0.37.0。
 
-| 文档 | 配置 | 笔记 | 工具 |
-| --- | --- | --- | --- |
-| CommonMark **655/655**、GFM | YAML / TOML / JSON 解析互转、键源位置、JSON Schema | wikilink、反链、标签、搜索（main 未发布） | CLI、GitHub Action、MCP、文档站、在线编辑器 |
+| 文档 | 配置 | 工具 |
+| --- | --- | --- |
+| CommonMark **655/655**、GFM、安全渲染 | YAML / TOML / JSON 解析互转、键源位置、JSON Schema | CLI、GitHub Action、MCP、文档站、在线编辑器、配置转换 |
 
 [在线编辑器](https://yuxuan-fan.github.io/moonmark/) ·
 [使用指南](https://yuxuan-fan.github.io/moonmark/guide.html) ·
 [API 概览](https://yuxuan-fan.github.io/moonmark/api.html) ·
 [配置转换](https://yuxuan-fan.github.io/moonmark/config.html) ·
 [工具集](https://yuxuan-fan.github.io/moonmark/tools.html) ·
-[笔记应用](https://yuxuan-fan.github.io/moonmark/notes.html) ·
 [用户故事](https://yuxuan-fan.github.io/moonmark/story.html) ·
 [English](README.en.md)
 
@@ -218,10 +217,8 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 - Wiki 渲染（opt-in）：`render_wiki` 给标题加 GitHub 风格 `id`
   （与目录锚点一致），并把 `[[页面]]` / `[[页面|标签]]` /
   `[[页面#章节]]` 渲染为链接；默认渲染输出不变
-- 笔记图谱：`extract_wikilinks` / `extract_tags`（跳过代码块与
-  代码段）、`note_backlinks`（反链）、`note_broken_links`、
-  `note_orphans`、`note_tag_index`、`search_notes`（标题>标签>正文
-  排序搜索）；笔记应用示例 `moon run examples/notes`，网页版[笔记应用](https://yuxuan-fan.github.io/moonmark/notes.html)（本地保存、反链、搜索）
+- 附带 wikilink 图谱工具（main 未发布）：`extract_wikilinks` /
+  `note_backlinks` / `search_notes` 等，示例 `examples/notes/`
 - 增量渲染：`incremental_new` / `incremental_render` 按块缓存，
   编辑后只重渲染变化的块（`incremental_stats` 报复用数）；
   脚注/链接引用/松散列表跨块交互时自动回退整篇渲染并如实报告
