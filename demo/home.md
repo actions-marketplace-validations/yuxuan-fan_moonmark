@@ -29,7 +29,8 @@
 
 - **4742**
 
-  moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 348 例）
+  moon test 全部通过（main 未发布；含 TOML、JSONTestSuite、
+  yaml-test-suite 348 例。已发布 v0.37.0 为 4730 测试 / 343 例）
 
 - **1.63 ms**
 
