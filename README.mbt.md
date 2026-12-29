@@ -6,9 +6,14 @@
 [![tests](https://img.shields.io/badge/tests-4742%20passing-brightgreen)](#先看实测)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，外加
-TOML / JSON / YAML 配置解析、JSON Schema 校验与正则引擎。可作库使用，
-自带命令行工具，也能在浏览器里直接试。当前版本 v0.37.0。
+**文档 + 配置 + 笔记 + 工具，一库全包。**
+
+不只是 Markdown 解析器：同一套 MoonBit 库同时处理文档、配置文件、
+笔记图谱与开发者工具。当前版本 v0.37.0。
+
+| 文档 | 配置 | 笔记 | 工具 |
+| --- | --- | --- | --- |
+| CommonMark **655/655**、GFM | YAML / TOML / JSON 解析互转、键源位置、JSON Schema | wikilink、反链、标签、搜索（main 未发布） | CLI、GitHub Action、MCP、文档站、在线编辑器 |
 
 [在线编辑器](https://yuxuan-fan.github.io/moonmark/) ·
 [使用指南](https://yuxuan-fan.github.io/moonmark/guide.html) ·

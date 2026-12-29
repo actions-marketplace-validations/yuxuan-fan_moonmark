@@ -8,16 +8,19 @@
 
 <!-- section:hero -->
 
-# 用 MoonBit 写的<br><span class="grad">CommonMark 解析器</span>
+# 文档 + 配置 + 笔记 + 工具<br><span class="grad">一库全包</span>
 
-官方示例 655/655 全过，GFM 扩展与 TOML / JSON / YAML 解析互转，一库全包。下面就是它本身：在浏览器里实时运行，文档不上传。
+不只是 Markdown 解析器：CommonMark 655/655 全过，YAML / TOML / JSON
+解析互转，笔记反链与搜索，CLI / Action / MCP 工具链。下面就是它本身：
+在浏览器里实时运行，文档不上传。
 
 <!-- section:badges -->
 
 - v<span id="version-badge">0.37.0</span>
-- 表格 / 删除线 / 任务列表 / 脚注
-- 定义列表 / 上标 / 下标 / 数学公式
-- TOML · JSON · YAML · JSON Schema
+- 文档：CommonMark 655/655 · GFM
+- 配置：YAML · TOML · JSON · Schema
+- 笔记：wikilink · 反链 · 搜索
+- 工具：CLI · Action · MCP · 文档站
 
 <!-- section:metrics -->
 
