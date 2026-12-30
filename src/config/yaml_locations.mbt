@@ -5,12 +5,17 @@
 /// exact line instead of just naming the path.
 ///
 /// Scope, stated plainly: block-style mappings and sequences
-/// are located, including `- key: value` sequence items and
-/// nested blocks. Keys inside flow collections (`{a: 1}`)
-/// and explicit `? key` entries are not reported, and block
-/// scalar content is never mistaken for keys. The input is
-/// first validated with `yaml_parse_all`, so invalid YAML
-/// returns the parser's error rather than locations.
+/// are located, including `- key: value` sequence items,
+/// nested sequences (`- - key: value`) and nested blocks,
+/// plus keys inside single-line flow collections (`{a: 1}`,
+/// `[{b: 2}]`). Explicit `? key` entries are not reported,
+/// and block scalar or multi-line quoted scalar content is
+/// never mistaken for keys. Duplicate keys are reported at
+/// every occurrence, and a merge key is reported literally
+/// as `<<` — merged keys are not expanded into the path.
+/// The input is first validated with `yaml_parse_all`, so
+/// invalid YAML returns the parser's error rather than
+/// locations.
 
 ///|
 /// One located mapping key: dotted `path` (sequence indices
@@ -164,11 +169,21 @@ fn scan_yaml_key_locations(input : String) -> Array[YamlKeyLocation] {
   // Indent of an open block scalar (`|` / `>`), or -1. Lines
   // deeper than it are scalar content, never keys.
   let mut block_scalar_indent = -1
+  // Quote character code of an open multi-line quoted
+  // scalar value, or 0. Continuation lines are scalar
+  // content, never keys, until the quote closes.
+  let mut open_quote = 0
   for line_idx, raw_line in lines {
     let line_no = line_idx + 1
     let mut chars = raw_line.to_array()
     if chars.length() > 0 && chars[chars.length() - 1] == '\r' {
       chars = @internal.sub_chars(chars, 0, chars.length() - 1)
+    }
+    if open_quote != 0 {
+      if yaml_loc_quote_closes(chars, open_quote) {
+        open_quote = 0
+      }
+      continue
     }
     let trimmed = yaml_loc_trim(@internal.chars_to_string(chars))
     if trimmed == "" || trimmed.has_prefix("#") {
@@ -217,89 +232,102 @@ fn scan_yaml_key_locations(input : String) -> Array[YamlKeyLocation] {
         pos += 1
       }
     }
-    // Sequence item?
+    // Sequence item? A line may open several nested
+    // sequences at once (`- - key: value`); loop over the
+    // dashes, each inner sequence parented on the outer
+    // item's path.
     let is_item = pos < content.length() &&
       content[pos] == '-' &&
       (pos + 1 >= content.length() || content[pos + 1] == ' ')
     if is_item {
-      // Pop levels deeper than this item, then find or open
-      // the sequence level at this indent.
-      while levels.length() > 0 && levels[levels.length() - 1].indent > indent {
-        ignore(levels.pop())
-      }
-      let parent_path = if levels.length() > 0 &&
-        levels[levels.length() - 1].indent == indent &&
-        levels[levels.length() - 1].is_seq {
-        levels[levels.length() - 1].path
-      } else if levels.length() > 0 {
-        // Sequence nested under the last key at a shallower
-        // (or equal, indentless) level.
-        while levels.length() > 0 && levels[levels.length() - 1].indent > indent {
+      let mut dash_pos = pos
+      let mut forced_parent : String? = None
+      while true {
+        // Pop levels deeper than this dash, then find or
+        // open the sequence level at this indent. Without a
+        // forced parent, the sequence nests under the last
+        // key at a shallower (or equal, indentless) level.
+        while levels.length() > 0 &&
+              levels[levels.length() - 1].indent > dash_pos {
           ignore(levels.pop())
         }
-        if levels.length() > 0 {
-          levels[levels.length() - 1].path
+        let existing = levels.length() > 0 &&
+          levels[levels.length() - 1].indent == dash_pos &&
+          levels[levels.length() - 1].is_seq
+        let parent_path = match forced_parent {
+          Some(parent) => parent
+          None =>
+            if levels.length() > 0 {
+              levels[levels.length() - 1].path
+            } else {
+              ""
+            }
+        }
+        let level = if existing {
+          levels[levels.length() - 1]
         } else {
-          ""
-        }
-      } else {
-        ""
-      }
-      let level = if levels.length() > 0 &&
-        levels[levels.length() - 1].indent == indent &&
-        levels[levels.length() - 1].is_seq {
-        levels[levels.length() - 1]
-      } else {
-        let created = YamlLocLevel::{
-          indent,
-          path: parent_path,
-          seq_index: 0,
-          is_seq: true,
-          is_item_map: false,
-        }
-        levels.push(created)
-        created
-      }
-      let item_path = level.path + "[" + level.seq_index.to_string() + "]"
-      level.seq_index += 1
-      // `- key: value`: the mapping starts after the dash.
-      let mut key_pos = pos + 1
-      while key_pos < content.length() && content[key_pos] == ' ' {
-        key_pos += 1
-      }
-      match yaml_loc_key_at(content, key_pos) {
-        Some((key, after)) => {
-          out.push(YamlKeyLocation::{
-            document,
-            path: yaml_loc_join(item_path, key),
-            key,
-            line: line_no,
-            column: key_pos + 1,
-          })
-          // The item's mapping level sits at key_pos indent.
-          levels.push(YamlLocLevel::{
-            indent: key_pos,
-            path: item_path,
+          let created = YamlLocLevel::{
+            indent: dash_pos,
+            path: parent_path,
             seq_index: 0,
-            is_seq: false,
-            is_item_map: true,
-          })
-          if yaml_loc_opens_block_scalar(content, after) {
-            block_scalar_indent = indent
+            is_seq: true,
+            is_item_map: false,
           }
-          yaml_loc_flow_keys(
-            content,
-            after,
-            yaml_loc_join(item_path, key),
-            document,
-            line_no,
-            out,
-          )
+          levels.push(created)
+          created
         }
-        None =>
-          if yaml_loc_opens_block_scalar(content, pos + 1) {
-            block_scalar_indent = indent
+        let item_path = level.path + "[" + level.seq_index.to_string() + "]"
+        level.seq_index += 1
+        // `- key: value`: the mapping starts after the dash.
+        let mut key_pos = dash_pos + 1
+        while key_pos < content.length() && content[key_pos] == ' ' {
+          key_pos += 1
+        }
+        if key_pos < content.length() &&
+          content[key_pos] == '-' &&
+          (key_pos + 1 >= content.length() || content[key_pos + 1] == ' ') {
+          forced_parent = Some(item_path)
+          dash_pos = key_pos
+          continue
+        }
+        match yaml_loc_key_at(content, key_pos) {
+          Some((key, after)) => {
+            out.push(YamlKeyLocation::{
+              document,
+              path: yaml_loc_join(item_path, key),
+              key,
+              line: line_no,
+              column: key_pos + 1,
+            })
+            // The item's mapping level sits at key_pos indent.
+            levels.push(YamlLocLevel::{
+              indent: key_pos,
+              path: item_path,
+              seq_index: 0,
+              is_seq: false,
+              is_item_map: true,
+            })
+            if yaml_loc_opens_block_scalar(content, after) {
+              block_scalar_indent = dash_pos
+            }
+            open_quote = yaml_loc_value_open_quote(content, after)
+            yaml_loc_flow_keys(
+              content,
+              after,
+              yaml_loc_join(item_path, key),
+              document,
+              line_no,
+              out,
+            )
           }
+          None => {
+            if yaml_loc_opens_block_scalar(content, key_pos) {
+              block_scalar_indent = dash_pos
+            }
+            open_quote = yaml_loc_value_open_quote(content, key_pos)
+          }
+        }
+        break
       }
       continue
     }
@@ -341,9 +369,12 @@ fn scan_yaml_key_locations(input : String) -> Array[YamlKeyLocation] {
         if yaml_loc_opens_block_scalar(content, after) {
           block_scalar_indent = indent
         }
+        open_quote = yaml_loc_value_open_quote(content, after)
         yaml_loc_flow_keys(content, after, path, document, line_no, out)
       }
-      None => ()
+      // A bare quoted scalar line (a nested scalar value):
+      // its continuation lines are not keys either.
+      None => open_quote = yaml_loc_value_open_quote(content, pos)
     }
   }
   out
@@ -389,6 +420,73 @@ fn yaml_loc_opens_block_scalar(content : Array[Char], from : Int32) -> Bool {
     i += 1
   }
   i >= content.length()
+}
+
+///|
+/// If the value at `from` is a quoted scalar (after an
+/// optional anchor/tag) whose closing quote is not on this
+/// line, return the quote's character code; otherwise 0.
+/// Apostrophes inside plain scalars never open a quote:
+/// only a quote at the value's first character counts.
+fn yaml_loc_value_open_quote(content : Array[Char], from : Int32) -> Int32 {
+  let mut i = from
+  while i < content.length() && content[i] == ' ' {
+    i += 1
+  }
+  // Skip anchor (`&name`) and tag (`!!str`, `!<...>`) tokens.
+  while i < content.length() && (content[i] == '&' || content[i] == '!') {
+    while i < content.length() && content[i] != ' ' {
+      i += 1
+    }
+    while i < content.length() && content[i] == ' ' {
+      i += 1
+    }
+  }
+  if i >= content.length() || (content[i] != '"' && content[i] != '\'') {
+    return 0
+  }
+  let quote = content[i]
+  i += 1
+  while i < content.length() {
+    if quote == '"' && content[i] == '\\' {
+      i += 2
+      continue
+    }
+    if content[i] == quote {
+      // A doubled single quote is an escaped quote.
+      if quote == '\'' && i + 1 < content.length() && content[i + 1] == '\'' {
+        i += 2
+        continue
+      }
+      return 0
+    }
+    i += 1
+  }
+  quote.to_int()
+}
+
+///|
+/// True when `chars` contains the closing quote for an
+/// open multi-line quoted scalar.
+fn yaml_loc_quote_closes(chars : Array[Char], quote_code : Int32) -> Bool {
+  let mut i = 0
+  while i < chars.length() {
+    if quote_code == 34 && chars[i] == '\\' {
+      i += 2
+      continue
+    }
+    if chars[i].to_int() == quote_code {
+      if quote_code == 39 &&
+        i + 1 < chars.length() &&
+        chars[i + 1].to_int() == 39 {
+        i += 2
+        continue
+      }
+      return true
+    }
+    i += 1
+  }
+  false
 }
 
 ///|
