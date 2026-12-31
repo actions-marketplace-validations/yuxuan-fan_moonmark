@@ -89,3 +89,41 @@ test "yaml locations: document index" {
     Err(_) => assert_true(false)
   }
 }
+
+///|
+test "yaml locations: duplicates, merge key, blank and date values" {
+  // Every duplicate occurrence is reported; `<<` is
+  // reported literally, merged keys are not expanded.
+  assert_eq(loc_paths("a: 1\na: 2\n"), ["a@1:1", "a@2:1"])
+  assert_eq(loc_paths("base: &b\n  x: 1\nderived:\n  <<: *b\n  y: 2\n"), [
+    "base@1:1", "base.x@2:3", "derived@3:1", "derived.<<@4:3", "derived.y@5:3",
+  ])
+  assert_eq(loc_paths("blank:\nquoted: ''\ndate: 2026-12-30\n"), [
+    "blank@1:1", "quoted@2:1", "date@3:1",
+  ])
+}
+
+///|
+test "yaml locations: nested sequences" {
+  assert_eq(loc_paths("- - name: a\n  - name: b\n- - name: c\n"), [
+    "[0][0].name@1:5", "[0][1].name@2:5", "[1][0].name@3:5",
+  ])
+  assert_eq(loc_paths("matrix:\n  - - name: a\n  - - name: b\n"), [
+    "matrix@1:1", "matrix[0][0].name@2:7", "matrix[1][0].name@3:7",
+  ])
+}
+
+///|
+test "yaml locations: multi-line quoted scalar content is not keys" {
+  assert_eq(loc_paths("multi: \"line1\n  line2: notkey\"\nafter: 1\n"), [
+    "multi@1:1", "after@3:1",
+  ])
+  assert_eq(loc_paths("multi: 'it''s\n  still: notkey'\nafter: 1\n"), [
+    "multi@1:1", "after@3:1",
+  ])
+  assert_eq(loc_paths("anchored: &a \"line1\n  line2: notkey\"\nafter: 1\n"), [
+    "anchored@1:1", "after@3:1",
+  ])
+  // An apostrophe inside a plain scalar opens nothing.
+  assert_eq(loc_paths("note: it's fine\nafter: 1\n"), ["note@1:1", "after@2:1"])
+}
